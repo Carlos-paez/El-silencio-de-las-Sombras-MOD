@@ -3,11 +3,13 @@ package com.elsilente.registry;
 import com.elsilente.ElSilenteMod;
 import com.elsilente.item.AmuletItem;
 import com.elsilente.item.CampanaVigiliaItem;
+import com.elsilente.item.CenizaCompassItem;
 import com.elsilente.item.CorazonSilenteItem;
 import com.elsilente.item.EspejoObsidianaItem;
 import com.elsilente.item.GuadanaSegadorItem;
 import com.elsilente.item.IncensoCalmaItem;
 import com.elsilente.item.LamparaPenitenteItem;
+import com.elsilente.item.PergaminoRetornoItem;
 import com.elsilente.item.SimboloAlbaItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -84,6 +86,20 @@ public class ModItems {
     public static final RegistryObject<Item> SILENTE_VERDADERO_SPAWN_EGG = ITEMS.register("silente_verdadero_spawn_egg",
             () -> new ForgeSpawnEggItem(() -> ModEntities.SILENTE_VERDADERO.get(),
                     0x1A0E2E, 0xE0D0FF, new Item.Properties()));
+
+    // Exploracion del reino de las sombras (§16 de MEJORAS.md)
+
+    /** Ceniza Silente: material exclusivo del reino; recurso de las recetas nuevas. */
+    public static final RegistryObject<Item> CENIZA_SILENTE = ITEMS.register("ceniza_silente",
+            () -> new Item(new Item.Properties()));
+
+    /** Brujula de Ceniza: apunta a la Grieta de vuelta dentro del reino. */
+    public static final RegistryObject<Item> BRUJULA_CENIZA = ITEMS.register("brujula_ceniza",
+            () -> new CenizaCompassItem(new Item.Properties().stacksTo(1)));
+
+    /** Pergamino de retorno: vuelve a la posicion de entrada desde el reino. */
+    public static final RegistryObject<Item> PERGAMINO_RETORNO = ITEMS.register("pergamino_retorno",
+            () -> new PergaminoRetornoItem(new Item.Properties().stacksTo(16)));
 
     public static void register(IEventBus bus) {
         ITEMS.register(bus);

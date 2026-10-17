@@ -89,5 +89,20 @@
   "elsilente.message.mirror.reflect": "You return its gaze: it is banished with a mute scream.",
   "elsilente.message.incense": "The aroma wraps around you; for a moment, the world stops watching you.",
   "elsilente.message.saltcircle": "You consecrate the salt: the protective circle widens.",
-  "elsilente.message.saltcircle.already": "This salt is already consecrated."
+  "elsilente.message.saltcircle.already": "This salt is already consecrated.",
+  "item.elsilente.ceniza_silente": "Silent Ash",
+  "item.elsilente.brujula_ceniza": "Ash Compass",
+  "item.elsilente.pergamino_retorno": "Return Scroll",
+  "elsilente.tooltip.ceniza": "Realm material: consecrates salt, repairs the mirror and binds scrolls.",
+  "elsilente.tooltip.brujula": "The ash remembers the way back...",
+  "elsilente.tooltip.brujula.hint": "Use in the realm: points to the return Rift.",
+  "elsilente.tooltip.pergamino": "Words of ash to cross back.",
+  "elsilente.tooltip.pergamino.hint": "Use in the realm: returns to your entry point. Consumed.",
+  "elsilente.message.compass.point": "The ash points the way back: %s, %s blocks.",
+  "elsilente.message.compass.elsewhere": "Here the ash is dead; it points to nothing.",
+  "elsilente.message.compass.lost": "The ash remembers no rift.",
+  "elsilente.message.compass.here": "The way back is right here.",
+  "elsilente.message.scroll.elsewhere": "The scroll only burns in the Shadow Realm.",
+  "elsilente.message.scroll.failed": "The words come apart: there is no return.",
+  "elsilente.message.scroll.used": "The scroll burns away and the ash pulls you back."
 }

@@ -1227,6 +1227,110 @@ def make_incienso():
     return _render_item(paint)
 
 
+def make_ceniza():
+    """Ceniza Silente (64x64): monton de ceniza fria con ascuas moradas."""
+    def paint(x, y, img, size):
+        # Monton: elipse achatada con base plana.
+        mound = np.sqrt((x / 0.42) ** 2 + ((y - 0.02) / 0.30) ** 2) - 1.0
+        mound = np.maximum(mound, y - 0.30)
+        cov, luz = _shade(mound, size, bevel=0.07)
+
+        # Gris ceniza con grano fino.
+        t = np.clip((y + 0.35) * 1.1, 0.0, 1.0)
+        col = (np.array((0.30, 0.29, 0.34), np.float32) +
+               np.array((0.16, 0.15, 0.19), np.float32) * (1.0 - t)[..., None])
+        rng = np.random.default_rng(909)
+        noise = rng.random((size // 4, size // 4)).astype(np.float32)
+        noise = np.kron(noise, np.ones((4, 4), np.float32))[:size, :size]
+        col *= (0.82 + 0.30 * noise)[..., None]
+        _over(img, col * luz[..., None], cov)
+
+        # Ascuas moradas aun vivas entre la ceniza.
+        for (ex, ey, r) in ((-0.15, 0.06, 0.045), (0.09, 0.12, 0.036),
+                            (0.21, -0.03, 0.030), (-0.02, -0.08, 0.028)):
+            ember = _sd_disc(x, y, ex, ey, r)
+            ecov = np.clip(0.5 - ember * size, 0.0, 1.0) * cov
+            _over(img, (0.52, 0.28, 0.82), ecov)
+            _add(img, (0.78, 0.48, 1.0),
+                 np.exp(-((x - ex) ** 2 + (y - ey) ** 2) / 0.0009) * 0.9 * ecov)
+
+        # Contorno oscuro.
+        _over(img, (0.05, 0.04, 0.08), (1.0 - _sstep(0.0, 0.020, -mound)) * 0.50 * cov)
+    return _render_item(paint)
+
+
+def make_brujula():
+    """Brujula de Ceniza (64x64): aro gastado con aguja de ceniza al retorno."""
+    def paint(x, y, img, size):
+        dist = np.sqrt(x ** 2 + y ** 2)
+        # Aro metalico facetado.
+        ring = np.abs(dist - 0.38) - 0.055
+        rcov, rluz = _shade(ring, size, bevel=0.045)
+        facet = 0.88 + 0.12 * np.cos(np.arctan2(y, x) * 10.0)
+        _over(img, np.array((0.42, 0.43, 0.47), np.float32) * (rluz * facet)[..., None], rcov)
+
+        # Esfera interior (cristal ahumado).
+        glass = _sd_disc(x, y, 0.0, 0.0, 0.31)
+        gcov = np.clip(0.5 - glass * size, 0.0, 1.0)
+        g = np.clip(0.5 + (y - x) * 0.7, 0.0, 1.0)
+        glass_col = (np.array((0.20, 0.21, 0.26), np.float32) * (1 - g)[..., None] +
+                     np.array((0.42, 0.45, 0.52), np.float32) * g[..., None])
+        _over(img, glass_col, gcov)
+
+        # Rosa de los vientos tenue.
+        for ang in (0.0, np.pi / 2, np.pi, 3 * np.pi / 2):
+            px, py = 0.26 * np.sin(ang), -0.26 * np.cos(ang)
+            tick = _sd_disc(x, y, float(px), float(py), 0.018)
+            _over(img, (0.60, 0.62, 0.68), np.clip(0.5 - tick * size, 0.0, 1.0) * 0.8 * gcov)
+
+        # Aguja en diamante: mitad norte clara, mitad sur oscura.
+        needle = _sd_segment(x, y, (0.0, -0.26), (0.0, 0.26))
+        width = np.maximum(0.045 * (1.0 - np.abs(y) / 0.30), 0.0)
+        ncov = np.clip(0.5 - (needle - width) * size, 0.0, 1.0) * gcov
+        col = np.where((y < 0.0)[..., None],
+                       np.array((0.80, 0.52, 1.0), np.float32),
+                       np.array((0.30, 0.10, 0.42), np.float32))
+        _over(img, col, ncov)
+        _add(img, (0.85, 0.60, 1.0),
+             np.exp(-((x ** 2 + (y + 0.14) ** 2) / 0.004)) * 0.6 * ncov)
+
+        # Contorno del aro.
+        _over(img, (0.03, 0.03, 0.05), (1.0 - _sstep(0.0, 0.018, -ring)) * 0.55 * rcov)
+    return _render_item(paint)
+
+
+def make_pergamino():
+    """Pergamino de retorno (64x64): rollo de papel con sello de ceniza."""
+    def paint(x, y, img, size):
+        # Cuerpo del rollo (papel envejecido).
+        body = _sd_box(x, y, 0.0, 0.0, 0.24, 0.40, 0.06)
+        bcov, bluz = _shade(body, size, bevel=0.05)
+        rng = np.random.default_rng(707)
+        noise = rng.random((size // 4, size // 4)).astype(np.float32)
+        noise = np.kron(noise, np.ones((4, 4), np.float32))[:size, :size]
+        paper = np.array((0.78, 0.70, 0.52), np.float32) * bluz[..., None] * (0.92 + 0.12 * noise)[..., None]
+        _over(img, paper, bcov)
+
+        # Enrollados superior e inferior.
+        for cy in (-0.38, 0.38):
+            roll = _sd_box(x, y, 0.0, cy, 0.265, 0.075, 0.07)
+            rcov, rluz = _shade(roll, size, bevel=0.04)
+            _over(img, np.array((0.58, 0.48, 0.32), np.float32) * rluz[..., None], rcov)
+
+        # Sello de lacre con una grieta (marca del reino).
+        seal = _sd_disc(x, y, 0.0, 0.0, 0.11)
+        scov, _ = _shade(seal, size, bevel=0.03)
+        _over(img, (0.30, 0.12, 0.34), scov)
+        crack = _sd_polyline(x, y, [(-0.05, -0.05), (0.0, 0.0), (0.05, 0.04)], 0.006)
+        _over(img, (0.06, 0.03, 0.08), np.clip(0.5 - crack * size, 0.0, 1.0) * 0.7 * scov)
+        _add(img, (0.70, 0.45, 0.95),
+             np.exp(-(((x + 0.05) ** 2 + (y + 0.06) ** 2) / 0.004)) * 0.5 * scov)
+
+        # Contorno del papel.
+        _over(img, (0.10, 0.08, 0.06), (1.0 - _sstep(0.0, 0.020, -body)) * 0.55 * bcov)
+    return _render_item(paint)
+
+
 def generate_textures():
     print("Generando texturas...")
     # --keep-art: no pisa los PNG que el usuario haya pintado a mano.
@@ -1250,6 +1354,9 @@ def generate_textures():
         os.path.join(TEX_ITEM, "campana_vigilia.png"): make_campana_vigilia(),
         os.path.join(TEX_ITEM, "espejo_obsidiana.png"): make_espejo(),
         os.path.join(TEX_ITEM, "incienso_calma.png"): make_incienso(),
+        os.path.join(TEX_ITEM, "ceniza_silente.png"): make_ceniza(),
+        os.path.join(TEX_ITEM, "brujula_ceniza.png"): make_brujula(),
+        os.path.join(TEX_ITEM, "pergamino_retorno.png"): make_pergamino(),
     }
     for path, img in files.items():
         if keep_art and os.path.exists(path):

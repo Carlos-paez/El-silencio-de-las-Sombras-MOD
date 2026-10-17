@@ -18,10 +18,12 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * CIRCULO DE SAL (defensa nueva): con un Corazon Silente en la mano, clic
- * derecho sobre una Linea de sal la CONSAGRA. Una sal consagrada protege un
- * radio mayor frente al spawn natural de Sombras (config defenses.saltCircleRadius)
- * y queda guardada en {@code SaltBarrierData}. Consume el Corazon.
+ * CIRCULO DE SAL (defensa nueva): con un Corazon Silente o un punado de Ceniza
+ * Silente en la mano, clic derecho sobre una Linea de sal la CONSAGRA. Una sal
+ * consagrada protege un radio mayor frente al spawn natural de Sombras
+ * (config defenses.saltCircleRadius) y queda guardada en {@code SaltBarrierData}.
+ * Consume el Corazon o la Ceniza (la Ceniza es el recurso barato y repetible del
+ * reino de las sombras).
  */
 @Mod.EventBusSubscriber(modid = ElSilenteMod.MODID)
 public final class SaltCircleHandler {
@@ -35,7 +37,9 @@ public final class SaltCircleHandler {
             return;
         }
         ItemStack held = event.getItemStack();
-        if (!held.is(ModItems.CORAZON_SILENTE.get())) {
+        boolean withHeart = held.is(ModItems.CORAZON_SILENTE.get());
+        boolean withAsh = held.is(ModItems.CENIZA_SILENTE.get());
+        if (!withHeart && !withAsh) {
             return;
         }
         BlockPos pos = event.getPos();

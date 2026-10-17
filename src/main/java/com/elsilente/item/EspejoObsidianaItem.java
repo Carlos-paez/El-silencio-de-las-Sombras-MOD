@@ -79,4 +79,11 @@ public class EspejoObsidianaItem extends Item {
         tooltip.add(Component.translatable("elsilente.tooltip.espejo.hint")
                 .withStyle(ChatFormatting.DARK_GRAY));
     }
+
+    /** La Ceniza Silente repara el espejo en el yunque (recurso del reino). */
+    @Override
+    public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
+        return repair.is(com.elsilente.registry.ModItems.CENIZA_SILENTE.get())
+                || super.isValidRepairItem(toRepair, repair);
+    }
 }

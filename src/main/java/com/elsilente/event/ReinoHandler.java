@@ -50,6 +50,8 @@ public final class ReinoHandler {
     private static final String TAG_COOLDOWN = "elsilentePortalCooldown";
     private static final String TAG_RETURN_DIM = "elsilenteReturnDim";
     private static final String TAG_RETURN_POS = "elsilenteReturnPos";
+    /** Posicion de la Grieta de vuelta colocada dentro del reino (Brújula de Ceniza). */
+    private static final String TAG_REALM_PORTAL = "elsilenteRealmPortal";
     /** Enfriamiento entre cruces: evita el rebote dentro de la grieta. */
     private static final long PORTAL_COOLDOWN_TICKS = 200L;
 
@@ -140,7 +142,10 @@ public final class ReinoHandler {
         BlockPos arrival = safeLanding(reino, player.blockPosition().getX(), player.blockPosition().getZ());
 
         teleport(player, reino, arrival);
-        placeReturnPortal(reino, arrival);
+        BlockPos portal = placeReturnPortal(reino, arrival);
+        // Recuerda donde quedo la Grieta de vuelta: la Brújula de Ceniza apunta ahi.
+        player.getPersistentData().putLongArray(TAG_REALM_PORTAL,
+                new long[]{portal.getX(), portal.getY(), portal.getZ()});
         player.displayClientMessage(Component.translatable("elsilente.message.realm.welcome"), true);
         ElSilenteMod.LOGGER.info("[El Silente] {} cruza al reino de sombras en {}", player.getScoreboardName(), arrival);
     }
@@ -150,13 +155,33 @@ public final class ReinoHandler {
         if (onCooldown(player)) {
             return;
         }
+        sendBack(player);
+    }
+
+    /**
+     * Devuelve al jugador a su dimension y posicion de origen. Lo usan tanto la
+     * Grieta de vuelta como el Pergamino de retorno. Devuelve false si no hay
+     * dimension de retorno valida.
+     */
+    public static boolean sendBack(ServerPlayer player) {
         ServerLevel back = resolveReturnLevel(player);
         if (back == null) {
-            return;
+            return false;
         }
         BlockPos dest = resolveReturnPos(player, back);
         teleport(player, back, dest);
-        ElSilenteMod.LOGGER.info("[El Silente] {} vuelve del reino de sombras en {}", player.getScoreboardName(), dest);
+        ElSilenteMod.LOGGER.info("[El Silente] {} vuelve del reino de sombras en {}",
+                player.getScoreboardName(), dest);
+        return true;
+    }
+
+    /** Posicion de la Grieta de vuelta dentro del reino, o null si no se conoce. */
+    public static BlockPos realmPortalPos(ServerPlayer player) {
+        long[] pos = player.getPersistentData().getLongArray(TAG_REALM_PORTAL);
+        if (pos.length == 3) {
+            return new BlockPos((int) pos[0], (int) pos[1], (int) pos[2]);
+        }
+        return null;
     }
 
     /**
@@ -220,16 +245,17 @@ public final class ReinoHandler {
     }
 
     /** Coloca una Grieta de vuelta (2 bloques) al lado del punto de llegada. */
-    private static void placeReturnPortal(ServerLevel level, BlockPos arrival) {
+    private static BlockPos placeReturnPortal(ServerLevel level, BlockPos arrival) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos side = arrival.relative(direction);
             if (level.getBlockState(side).getCollisionShape(level, side).isEmpty()
                     && level.getBlockState(side.above()).getCollisionShape(level, side.above()).isEmpty()) {
                 level.setBlock(side, ModBlocks.PORTAL_UMBRAL.get().defaultBlockState(), 3);
                 level.setBlock(side.above(), ModBlocks.PORTAL_UMBRAL.get().defaultBlockState(), 3);
-                return;
+                return side;
             }
         }
+        return arrival;
     }
 
     private static ServerLevel resolveReturnLevel(ServerPlayer player) {

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:paper" },
+    { "item": "elsilente:ceniza_silente" },
+    { "item": "minecraft:ender_pearl" }
+  ],
+  "result": {
+    "item": "elsilente:pergamino_retorno",
+    "count": 1
+  }
+}

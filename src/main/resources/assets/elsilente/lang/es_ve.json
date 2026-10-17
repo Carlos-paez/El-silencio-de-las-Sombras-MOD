@@ -89,5 +89,20 @@
   "elsilente.message.mirror.reflect": "Le devuelves su mirada: se destierra con un grito mudo.",
   "elsilente.message.incense": "El aroma te envuelve; por un momento, el mundo deja de mirarte.",
   "elsilente.message.saltcircle": "Consagras la sal: el c\u00edrculo protector se ensancha.",
-  "elsilente.message.saltcircle.already": "Esta sal ya est\u00e1 consagrada."
+  "elsilente.message.saltcircle.already": "Esta sal ya est\u00e1 consagrada.",
+  "item.elsilente.ceniza_silente": "Ceniza Silente",
+  "item.elsilente.brujula_ceniza": "Br\u00fajula de Ceniza",
+  "item.elsilente.pergamino_retorno": "Pergamino de Retorno",
+  "elsilente.tooltip.ceniza": "Material del reino: consagra sal, repara el espejo y ata pergaminos.",
+  "elsilente.tooltip.brujula": "La ceniza recuerda el camino de vuelta...",
+  "elsilente.tooltip.brujula.hint": "Usar en el reino: se\u00f1ala la Grieta de vuelta.",
+  "elsilente.tooltip.pergamino": "Palabras de ceniza para cruzar de vuelta.",
+  "elsilente.tooltip.pergamino.hint": "Usar en el reino: vuelve al punto de entrada. Se consume.",
+  "elsilente.message.compass.point": "La ceniza se\u00f1ala el retorno: %s, %s bloques.",
+  "elsilente.message.compass.elsewhere": "Aqu\u00ed la ceniza est\u00e1 muerta; no se\u00f1ala nada.",
+  "elsilente.message.compass.lost": "La ceniza no recuerda ninguna grieta.",
+  "elsilente.message.compass.here": "El retorno est\u00e1 aqu\u00ed mismo.",
+  "elsilente.message.scroll.elsewhere": "El pergamino solo arde en el Reino de las Sombras.",
+  "elsilente.message.scroll.failed": "Las palabras se deshacen: no hay retorno.",
+  "elsilente.message.scroll.used": "El pergamino se consume y la ceniza te devuelve."
 }

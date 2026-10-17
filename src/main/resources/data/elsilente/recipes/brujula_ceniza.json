@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "ACA",
+    "AAA"
+  ],
+  "key": {
+    "A": { "item": "elsilente:ceniza_silente" },
+    "C": { "item": "minecraft:compass" }
+  },
+  "result": {
+    "item": "elsilente:brujula_ceniza",
+    "count": 1
+  }
+}
