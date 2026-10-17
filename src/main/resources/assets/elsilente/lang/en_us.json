@@ -76,5 +76,7 @@
   "elsilente.chest.silente": "The Silent One's Chest",
   "elsilente.message.theft.stolen": "Something has been taken from you...",
   "elsilente.message.theft.trail": "The Heartbeat Amulet will beat toward what was stolen.",
-  "elsilente.message.nemesis.marked": "Its eyes have recognised you: it will no longer forget your face."
+  "elsilente.message.nemesis.marked": "Its eyes have recognised you: it will no longer forget your face.",
+  "elsilente.night.vigilia": "The moon is full and the veil grows thin...",
+  "elsilente.night.cosecha": "Tonight something comes to collect what is its own..."
 }

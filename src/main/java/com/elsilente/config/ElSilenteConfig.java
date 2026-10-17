@@ -58,6 +58,10 @@ public final class ElSilenteConfig {
         // --- Reino de las sombras (§13) ---
         public final ForgeConfigSpec.BooleanValue realmEnabled;
 
+        // --- Eventos de noche (NightEventsHandler) ---
+        public final ForgeConfigSpec.BooleanValue nightEventsEnabled;
+        public final ForgeConfigSpec.IntValue harvestNightPeriodDays;
+
         Common(ForgeConfigSpec.Builder builder) {
             builder.push("general");
 
@@ -122,6 +126,16 @@ public final class ElSilenteConfig {
             trophyRepelRadius = builder
                     .comment("Radio (bloques) en que el Trofeo del Umbral disipa Sombras Debiles.")
                     .defineInRange("trophyRepelRadius", 20, 8, 48);
+
+            builder.pop();
+            builder.push("events");
+
+            nightEventsEnabled = builder
+                    .comment("Activa las noches especiales: Noche de Vigilia (luna llena) y Noche de Cosecha.")
+                    .define("nightEventsEnabled", true);
+            harvestNightPeriodDays = builder
+                    .comment("Cada cuantos dias cae una Noche de Cosecha (ademas de las lunas llenas de Vigilia).")
+                    .defineInRange("harvestNightPeriodDays", 11, 3, 60);
 
             builder.pop();
             builder.push("endgame");

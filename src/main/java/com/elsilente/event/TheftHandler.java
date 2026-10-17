@@ -94,6 +94,17 @@ public class TheftHandler {
         }
 
         ServerLevel level = (ServerLevel) player.level();
+        // En una Noche de Cosecha El Silente cobra con hambre: roba DOS objetos.
+        int steals = NightEventsHandler.current(level) == NightEventsHandler.Night.COSECHA ? 2 : 1;
+        for (int i = 0; i < steals; i++) {
+            if (!stealOne(player, level)) {
+                break;
+            }
+        }
+    }
+
+    /** Intenta robar un objeto del inventario y esconderlo. @return true si robo algo. */
+    private static boolean stealOne(Player player, ServerLevel level) {
         Inventory inventory = player.getInventory();
 
         List<ItemStack> candidates = new ArrayList<>();
@@ -104,7 +115,7 @@ public class TheftHandler {
         collect(inventory.offhand, 2, candidates, kinds, indices);
 
         if (candidates.isEmpty()) {
-            return;
+            return false;
         }
 
         int total = 0;
@@ -125,7 +136,7 @@ public class TheftHandler {
 
         BlockPos spot = Spawns.findChestSpot(level, player.blockPosition(), 20, 40);
         if (spot == null) {
-            return;
+            return false;
         }
 
         ItemStack stolen = candidates.get(chosen).copy();
@@ -144,6 +155,7 @@ public class TheftHandler {
                 .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
         player.sendSystemMessage(Component.translatable("elsilente.message.theft.trail")
                 .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+        return true;
     }
 
     private static void collect(List<ItemStack> source, int kind, List<ItemStack> candidates,

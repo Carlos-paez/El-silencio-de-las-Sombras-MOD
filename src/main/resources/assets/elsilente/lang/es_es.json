@@ -76,5 +76,7 @@
   "elsilente.chest.silente": "Cofre del Silente",
   "elsilente.message.theft.stolen": "Algo ha sido tomado de ti...",
   "elsilente.message.theft.trail": "El Amuleto del Latido latir\u00e1 hacia lo robado.",
-  "elsilente.message.nemesis.marked": "Sus ojos te han reconocido: ya no olvidar\u00e1 tu cara."
+  "elsilente.message.nemesis.marked": "Sus ojos te han reconocido: ya no olvidar\u00e1 tu cara.",
+  "elsilente.night.vigilia": "La luna est\u00e1 llena y el velo se adelgaza...",
+  "elsilente.night.cosecha": "Esta noche algo viene a cobrar lo que es suyo..."
 }
