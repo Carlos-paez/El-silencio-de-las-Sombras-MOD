@@ -1536,13 +1536,204 @@ def make_santuario_nbt():
     return gzip.compress(raw)
 
 
+# ---------------------------------------------------------------------------
+# §16: Ruinas del Reino de las Sombras. Dos plantillas hermanas del santuario,
+# pero solo generan en el bioma del reino (llanura_ceniza). Comparten un
+# constructor de NBT generico para no repetir el recorrido de bloques.
+# ---------------------------------------------------------------------------
+
+
+def _structure_nbt(w, h, d, palette, blocks, block_entities=None):
+    """NBT 1.20.1 generico.
+
+    blocks: dict (x, y, z) -> indice de paleta (por defecto 0 = aire).
+    block_entities: dict (x, y, z) -> lista de entries NBT (compuestos).
+    """
+    block_entities = block_entities or {}
+    block_payloads = []
+    for y in range(h):
+        for z in range(d):
+            for x in range(w):
+                state = blocks.get((x, y, z), 0)
+                entries = [
+                    ("pos", 9, _nbt_int_list([x, y, z])),
+                    ("state", 3, struct.pack(">i", state)),
+                ]
+                nbt = block_entities.get((x, y, z))
+                if nbt:
+                    entries.append(("nbt", 10, _nbt_compound(nbt)))
+                block_payloads.append(_nbt_compound(entries))
+
+    palette_payloads = []
+    for name, props in palette:
+        entries = [("Name", 8, _nbt_string(name))]
+        if props:
+            entries.append(("Properties", 10, _nbt_compound([
+                (k, 8, _nbt_string(v)) for k, v in props.items()
+            ])))
+        palette_payloads.append(_nbt_compound(entries))
+
+    root = [
+        ("size", 9, _nbt_int_list([w, h, d])),
+        ("entities", 9, _nbt_list(10, [])),
+        ("blocks", 9, _nbt_list(10, block_payloads)),
+        ("palette", 9, _nbt_list(10, palette_payloads)),
+        ("DataVersion", 3, struct.pack(">i", DATA_VERSION_1201)),
+    ]
+    raw = bytes([10]) + _nbt_string("") + _nbt_compound(root)
+    return gzip.compress(raw)
+
+
+def _chest_loot(loot_table):
+    """Block entity de cofre que tira de una loot table al abrirse."""
+    return [
+        ("id", 8, _nbt_string("minecraft:chest")),
+        ("LootTable", 8, _nbt_string(loot_table)),
+    ]
+
+
+def make_monolito_nbt():
+    """Monolito de Ceniza (7x9x7): obelisco de pizarra con ofrenda al pie."""
+    w, h, d = 7, 9, 7
+    wall = {"up": "false", "north": "false", "east": "false",
+            "south": "false", "west": "false", "waterlogged": "false"}
+    palette = [
+        ("minecraft:air", None),                                  # 0
+        ("minecraft:blackstone", None),                           # 1
+        ("minecraft:polished_blackstone", None),                  # 2
+        ("minecraft:chiseled_polished_blackstone", None),         # 3
+        ("minecraft:cracked_polished_blackstone_bricks", None),   # 4
+        ("minecraft:basalt", {"axis": "y"}),                      # 5
+        ("minecraft:chest", {"facing": "north", "type": "single", "waterlogged": "false"}),  # 6
+        ("minecraft:soul_lantern", {"hanging": "false", "waterlogged": "false"}),  # 7
+        ("minecraft:soul_soil", None),                            # 8
+        ("minecraft:crying_obsidian", None),                      # 9
+    ]
+    blocks = {}
+    cx = cz = 3
+    # Plataforma 5x5 de pizarra pulida, agrietada en las esquinas.
+    for z in range(1, 6):
+        for x in range(1, 6):
+            blocks[(x, 0, z)] = 4 if (x in (1, 5) and z in (1, 5)) else 2
+    # Cuatro pilares de basalto con farol de almas.
+    for (px, pz) in ((1, 1), (1, 5), (5, 1), (5, 5)):
+        blocks[(px, 1, pz)] = 5
+        blocks[(px, 2, pz)] = 5
+        blocks[(px, 3, pz)] = 5
+        blocks[(px, 4, pz)] = 7
+    # Columna central escalonada, rematada en obsidiana que llora.
+    for (yy, idx) in ((1, 2), (2, 3), (3, 1), (4, 3), (5, 1), (6, 3)):
+        blocks[(cx, yy, cz)] = idx
+    blocks[(cx, 7, cz)] = 9
+    # Base decorativa en cruz.
+    for (x, z) in ((2, 3), (4, 3), (3, 2), (3, 4)):
+        blocks[(x, 1, z)] = 3
+    # Ofrenda: tierra de almas + cofre.
+    blocks[(2, 1, 5)] = 8
+    blocks[(4, 1, 5)] = 8
+    blocks[(cx, 1, 5)] = 6
+    entities = {(cx, 1, 5): _chest_loot("elsilente:chests/monolito_ceniza")}
+    return _structure_nbt(w, h, d, palette, blocks, entities)
+
+
+def make_cripta_nbt():
+    """Cripta de los Vigilantes (9x5x9): sala en ruinas con dos cofres."""
+    w, h, d = 9, 5, 9
+    wall = {"up": "false", "north": "false", "east": "false",
+            "south": "false", "west": "false", "waterlogged": "false"}
+    palette = [
+        ("minecraft:air", None),                                 # 0
+        ("minecraft:cracked_stone_bricks", None),                # 1
+        ("minecraft:mossy_stone_bricks", None),                  # 2
+        ("minecraft:stone_bricks", None),                        # 3
+        ("minecraft:soul_soil", None),                           # 4
+        ("minecraft:soul_sand", None),                           # 5
+        ("minecraft:chest", {"facing": "north", "type": "single", "waterlogged": "false"}),  # 6
+        ("minecraft:lectern", {"facing": "south", "has_book": "true", "powered": "false"}),  # 7
+        ("minecraft:soul_lantern", {"hanging": "false", "waterlogged": "false"}),  # 8
+        ("minecraft:chiseled_stone_bricks", None),               # 9
+        ("minecraft:cobblestone_wall", wall),                    # 10
+    ]
+    blocks = {}
+    # Suelo 9x9 (musgo en el borde).
+    for z in range(d):
+        for x in range(w):
+            if x in (0, 8) or z in (0, 8):
+                blocks[(x, 0, z)] = 2
+            elif (x + z) % 6 == 0:
+                blocks[(x, 0, z)] = 3
+            else:
+                blocks[(x, 0, z)] = 1
+    # Muros perimetrales en ruinas (huecos pseudoaleatorios).
+    for y in (1, 2, 3):
+        for x in range(w):
+            for z in range(d):
+                if not (x == 0 or x == 8 or z == 0 or z == 8):
+                    continue
+                if x == 4 and z == 0:  # entrada
+                    continue
+                if (x * 7 + z * 3 + y * 5) % 11 == 0:
+                    continue
+                blocks[(x, y, z)] = 2 if (x + z + y) % 5 == 0 else 1
+    # Esquinas reforzadas con sillar cincelado.
+    for (px, pz) in ((0, 0), (8, 0), (0, 8), (8, 8)):
+        for y in (1, 2, 3):
+            blocks[(px, y, pz)] = 3
+        blocks[(px, 3, pz)] = 9
+    # Altar central de alma.
+    for (x, z) in ((3, 4), (4, 3), (4, 4), (4, 5), (5, 4)):
+        blocks[(x, 0, z)] = 4
+    blocks[(4, 0, 4)] = 5
+    blocks[(4, 1, 3)] = 7  # atril con el diario
+    # Faroles de alma en las esquinas interiores.
+    for (px, pz) in ((1, 1), (7, 1), (1, 7), (7, 7)):
+        blocks[(px, 1, pz)] = 8
+        blocks[(px, 0, pz)] = 2
+    # Cofres en la pared del fondo.
+    blocks[(2, 1, 7)] = 6
+    blocks[(6, 1, 7)] = 6
+    # Techo en ruinas (solo algunas losas).
+    for x in range(w):
+        for z in range(d):
+            if (x * 5 + z * 7) % 3 == 0:
+                blocks[(x, 4, z)] = 1
+    # Postes rotos decorativos.
+    blocks[(0, 4, 4)] = 10
+    blocks[(8, 4, 4)] = 10
+
+    book = _written_book(
+        "El diario de los Vigilantes",
+        "Los que no volvieron",
+        [
+            "El reino no tiene amanecer. La ceniza lo cubre todo y la luz de las antorchas se apaga sola.",
+            "Para no perderse: lleva Ceniza Silente. Con ella se ata un pergamino que devuelve al punto de entrada, y con el tiempo se aprende a leer el retorno en la brujula.",
+            "Los altares de los Vigilantes guardan Corazones. Cada Corazon es un latido que el Silente Verdadero reclama; por eso nunca dejes dos cerca de ti.",
+        ])
+    entities = {
+        (4, 1, 3): [
+            ("id", 8, _nbt_string("minecraft:lectern")),
+            ("Book", 10, _nbt_compound(book)),
+            ("Page", 3, struct.pack(">i", 0)),
+        ],
+        (2, 1, 7): _chest_loot("elsilente:chests/cripta_vigilantes"),
+        (6, 1, 7): _chest_loot("elsilente:chests/cripta_vigilantes"),
+    }
+    return _structure_nbt(w, h, d, palette, blocks, entities)
+
+
 def generate_structure():
-    print("Generando estructura de worldgen...")
+    print("Generando estructuras de worldgen...")
     os.makedirs(STRUCT_DATA, exist_ok=True)
-    path = os.path.join(STRUCT_DATA, "santuario.nbt")
-    with open(path, "wb") as fh:
-        fh.write(make_santuario_nbt())
-    print("  [ok] data/elsilente/structures/santuario.nbt (%d bytes)" % os.path.getsize(path))
+    built = {
+        "santuario.nbt": make_santuario_nbt(),
+        "monolito_ceniza.nbt": make_monolito_nbt(),
+        "cripta_vigilantes.nbt": make_cripta_nbt(),
+    }
+    for name, data in built.items():
+        path = os.path.join(STRUCT_DATA, name)
+        with open(path, "wb") as fh:
+            fh.write(data)
+        print("  [ok] data/elsilente/structures/%s (%d bytes)" % (name, os.path.getsize(path)))
 
 
 def main():
