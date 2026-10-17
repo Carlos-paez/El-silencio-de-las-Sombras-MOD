@@ -137,7 +137,7 @@ public final class ReinoHandler {
         player.getPersistentData().putLongArray(TAG_RETURN_POS, new long[]{
                 player.blockPosition().getX(), player.blockPosition().getY(), player.blockPosition().getZ()});
 
-        BlockPos arrival = safeArrival(reino, player.blockPosition().getX(), player.blockPosition().getZ());
+        BlockPos arrival = safeLanding(reino, player.blockPosition().getX(), player.blockPosition().getZ());
 
         teleport(player, reino, arrival);
         placeReturnPortal(reino, arrival);
@@ -160,12 +160,12 @@ public final class ReinoHandler {
     }
 
     /**
-     * Posicion segura de llegada al reino.
+     * Posicion segura de aterrizaje en {@code level} (sirve para entrar al reino
+     * y para volver a la dimension de origen).
      *
-     * El reino es una dimension nueva: al cruzar por primera vez sus chunks
-     * ainda no existen. Si teletransportamos al jugador usando solo el
-     * heightmap sin garantizar terreno, cae al vacio (no hay chunk cargado) y
-     * muere. Por eso:
+     * Una dimension puede tener el chunk de destino sin cargar: al leer el
+     * heightmap devolveria {@code getMinBuildHeight()} (bedrock) y el jugador
+     * caeria al vacio. Por eso:
      *   1. Cargamos el chunk del punto de llegada (solo ese: pre-generar el
      *      3x3 completo bloqueaba el hilo del servidor y daba un tiron al
      *      cruzar, §4.4 de REVISION.md). Al llegar, el jugador ya mantiene
@@ -174,17 +174,45 @@ public final class ReinoHandler {
      *   3. Si aun asi no hay suelo solido debajo, coloca una plataforma de
      *      obsidiana para que nunca haya vacio bajo los pies.
      */
-    private static BlockPos safeArrival(ServerLevel level, int x, int z) {
+    private static BlockPos safeLanding(ServerLevel level, int x, int z) {
         // Fuerza la generacion del chunk de destino (el heightmap lo exige).
         level.getChunk(x >> 4, z >> 4);
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-        BlockPos arrival = new BlockPos(x, y, z);
-        // Sin suelo solido debajo -> plataforma de obsidiana (nunca vacio).
+        return ensureFloor(level, new BlockPos(x, y, z));
+    }
+
+    /**
+     * Aterrizaje al volver: respeta la Y guardada si sigue siendo un hueco
+     * seguro (portales en cueva o en una base) y, si no, recalcula sobre el
+     * heightmap ya generado. En ambos casos garantiza suelo bajo los pies.
+     */
+    private static BlockPos safeReturnLanding(ServerLevel level, int x, int savedY, int z) {
+        level.getChunk(x >> 4, z >> 4);
+        for (int dy = 0; dy <= 4; dy++) {
+            for (int sign = 1; sign >= -1; sign -= 2) {
+                BlockPos candidate = new BlockPos(x, savedY + dy * sign, z);
+                if (isSafeStanding(level, candidate)) {
+                    return candidate;
+                }
+            }
+        }
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+        return ensureFloor(level, new BlockPos(x, y, z));
+    }
+
+    /** ¿Hay dos bloques libres con suelo solido debajo en esta columna? */
+    private static boolean isSafeStanding(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
+                && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()
+                && !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty();
+    }
+
+    /** Si no hay suelo solido bajo {@code arrival}, coloca una plataforma de obsidiana (nunca vacio). */
+    private static BlockPos ensureFloor(ServerLevel level, BlockPos arrival) {
         if (level.getBlockState(arrival.below()).getCollisionShape(level, arrival.below()).isEmpty()) {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
-                    BlockPos floor = arrival.below().offset(dx, 0, dz);
-                    level.setBlock(floor, Blocks.OBSIDIAN.defaultBlockState(), 3);
+                    level.setBlock(arrival.below().offset(dx, 0, dz), Blocks.OBSIDIAN.defaultBlockState(), 3);
                 }
             }
         }
@@ -224,10 +252,14 @@ public final class ReinoHandler {
         long[] pos = player.getPersistentData().getLongArray(TAG_RETURN_POS);
         if (pos.length == 3) {
             BlockPos saved = new BlockPos((int) pos[0], (int) pos[1], (int) pos[2]);
-            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, saved.getX(), saved.getZ());
-            return new BlockPos(saved.getX(), y, saved.getZ());
+            // Misma logica segura que al entrar: forzar el chunk de destino antes
+            // de leer el heightmap. Si el chunk del punto de vuelta se descargo
+            // mientras estabas en el reino, leer solo el heightmap devolvia la
+            // bedrock (getMinBuildHeight) y el jugador caia al vacio.
+            return safeReturnLanding(level, saved.getX(), saved.getY(), saved.getZ());
         }
-        return level.getSharedSpawnPos();
+        BlockPos spawn = level.getSharedSpawnPos();
+        return safeLanding(level, spawn.getX(), spawn.getZ());
     }
 
     private static boolean onCooldown(ServerPlayer player) {
