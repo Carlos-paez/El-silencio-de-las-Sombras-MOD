@@ -1,7 +1,6 @@
 package com.elsilente.event;
 
 import com.elsilente.ElSilenteMod;
-import com.elsilente.client.ClientNightmare;
 import com.elsilente.entity.SombraDebilEntity;
 import com.elsilente.network.ModNetwork;
 import com.elsilente.network.NightmareFlashPacket;
@@ -13,8 +12,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerSleepInBedEvent;
 import net.minecraftforge.event.entity.player.PlayerWakeUpEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
@@ -37,6 +38,18 @@ public class DreamHandler {
 
     /** true si al acostarse habia una Sombra Debil en radio de 8 bloques. */
     private static final Map<UUID, Boolean> THREAT_WHILE_SLEEPING = new HashMap<>();
+
+    /** Descarta el aviso de pesadilla pendiente de un jugador al cerrar sesion. */
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        THREAT_WHILE_SLEEPING.remove(event.getEntity().getUUID());
+    }
+
+    /** Vacia el estado de sueno al parar el servidor. */
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent event) {
+        THREAT_WHILE_SLEEPING.clear();
+    }
 
     @SubscribeEvent
     public static void onSleepInBed(PlayerSleepInBedEvent event) {
@@ -82,7 +95,7 @@ public class DreamHandler {
         if (player instanceof ServerPlayer serverPlayer) {
             // Overlay de alucinacion en el cliente (frame de niebla + fundido).
             ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> serverPlayer),
-                    new NightmareFlashPacket(ClientNightmare.DEFAULT_DURATION));
+                    new NightmareFlashPacket(NightmareFlashPacket.DEFAULT_DURATION));
             PresenceHandler.raise(serverPlayer, 20);
         }
     }

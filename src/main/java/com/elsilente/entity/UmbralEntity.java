@@ -4,6 +4,7 @@ import com.elsilente.registry.ModEntities;
 import com.elsilente.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -79,6 +80,24 @@ public class UmbralEntity extends Monster {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0D, false));
         this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    /** Persiste las fases para no re-rugir ni re-enfurecer al recargar el mundo. */
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("PhaseTwoRoared", this.phaseTwoRoared);
+        tag.putBoolean("Enraged", this.enraged);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.phaseTwoRoared = tag.getBoolean("PhaseTwoRoared");
+        this.enraged = tag.getBoolean("Enraged");
+        if (this.enraged) {
+            this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.38D);
+        }
     }
 
     // ---------------------------------------------------------------------------

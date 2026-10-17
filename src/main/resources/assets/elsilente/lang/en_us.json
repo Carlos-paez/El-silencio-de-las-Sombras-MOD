@@ -6,7 +6,7 @@
   "item.elsilente.corazon_silente": "Silent Heart",
   "item.elsilente.amuleto_latido": "Heartbeat Amulet",
   "item.elsilente.simbolo_alba": "Dawn Symbol",
-  "item.elsilente.trofeo_umbral": "Threshold Trophy",
+  "block.elsilente.trofeo_umbral": "Threshold Trophy",
   "item.elsilente.guadana_segador": "Reaper Scythe",
   "item.elsilente.lampara_penitente": "Penitent Lantern",
   "item.elsilente.el_silente_spawn_egg": "El Silente Spawn Egg",
@@ -70,5 +70,10 @@
   "elsilente.tooltip.guadana.darkness": "5 seconds of Darkness on every hit",
   "elsilente.tooltip.guadana.night": "+30% damage at night",
   "elsilente.tooltip.guadana.souls": "Souls collected: %s/%s",
-  "elsilente.tooltip.guadana.souls_full": "Full: the next strike releases the souls"
+  "elsilente.tooltip.guadana.souls_full": "Full: the next strike releases the souls",
+  "elsilente.tooltip.amuleto": "It beats when He is near...",
+  "elsilente.tooltip.simbolo.lore": "The only strike a Shadow cannot resist",
+  "elsilente.chest.silente": "The Silent One's Chest",
+  "elsilente.message.theft.stolen": "Something has been taken from you...",
+  "elsilente.message.theft.trail": "The Heartbeat Amulet will beat toward what was stolen."
 }

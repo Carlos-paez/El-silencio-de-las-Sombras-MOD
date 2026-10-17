@@ -1,6 +1,7 @@
 package com.elsilente.client;
 
 import com.elsilente.ElSilenteMod;
+import com.elsilente.network.NightmareFlashPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
@@ -21,9 +22,6 @@ import net.minecraftforge.fml.common.Mod;
         value = Dist.CLIENT)
 public final class ClientNightmare {
 
-    /** Duración por defecto del overlay (ticks). */
-    public static final int DEFAULT_DURATION = 60;
-
     private static int ticksLeft = 0;
 
     private ClientNightmare() {
@@ -43,7 +41,7 @@ public final class ClientNightmare {
         if (ticksLeft <= 0) {
             return 0.0F;
         }
-        return (float) ticksLeft / (float) DEFAULT_DURATION;
+        return (float) ticksLeft / (float) NightmareFlashPacket.DEFAULT_DURATION;
     }
 
     @SubscribeEvent

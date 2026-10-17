@@ -242,7 +242,7 @@ public class SimboloAlbaItem extends SwordItem {
         tooltip.add(Component.translatable("elsilente.tooltip.simbolo.charges",
                 getCharges(stack), maxCharges())
                 .withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("Unico golpe que una Sombra no puede resistir")
+        tooltip.add(Component.translatable("elsilente.tooltip.simbolo.lore")
                 .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         tooltip.add(Component.translatable("elsilente.tooltip.simbolo.hint")
                 .withStyle(ChatFormatting.DARK_GRAY));

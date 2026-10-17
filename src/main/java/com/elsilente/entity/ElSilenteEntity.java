@@ -84,7 +84,35 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
-    public static final List<PendingSpawn> PENDING_SPAWNS = new ArrayList<>();
+    /**
+     * Reaparecimientos diferidos de El Silente (tras un desvanecimiento o por el
+     * Corazon Silente). Estado de sesion: encapsulado para limpiarlo al cerrar
+     * sesion del jugador o al parar el servidor.
+     */
+    private static final List<PendingSpawn> PENDING_SPAWNS = new ArrayList<>();
+
+    /** Encola un reaparecimiento diferido de El Silente para un jugador. */
+    public static void queuePendingSpawn(UUID playerId, long at) {
+        PENDING_SPAWNS.add(new PendingSpawn(playerId, at));
+    }
+
+    /** Elimina los spawns pendientes de un jugador concreto (cierre de sesion). */
+    public static void clearPendingSpawns(UUID playerId) {
+        PENDING_SPAWNS.removeIf(pending -> pending.playerId.equals(playerId));
+    }
+
+    /** Vacia la cola de spawns pendientes (parada del servidor). */
+    public static void clearPendingSpawns() {
+        PENDING_SPAWNS.clear();
+    }
+
+    /**
+     * Iterador sobre los spawns pendientes. Permite {@code remove()} para retirar
+     * cada entrada ya procesada; no expone la lista interna.
+     */
+    public static java.util.Iterator<PendingSpawn> pendingSpawnIterator() {
+        return PENDING_SPAWNS.iterator();
+    }
 
     /** Mirada directa que lo disuelve en fase STALK: 0,5 s (antes 3 s). */
     private static final int STARE_TICKS_TO_VANISH = 10;
@@ -527,8 +555,8 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
                     SoundSource.HOSTILE, 1.0F, 1.0F);
             Player near = this.level().getNearestPlayer(this, 64.0D);
             if (near != null) {
-                PENDING_SPAWNS.add(new PendingSpawn(near.getUUID(),
-                        server.getGameTime() + 1200L + this.getRandom().nextInt(2400)));
+                queuePendingSpawn(near.getUUID(),
+                        server.getGameTime() + 1200L + this.getRandom().nextInt(2400));
             }
             // «Sobrevive a una emboscada»: se desvanace en persecucion y sigues vivo.
             if (this.isAggro() && this.getTarget() instanceof ServerPlayer escaped

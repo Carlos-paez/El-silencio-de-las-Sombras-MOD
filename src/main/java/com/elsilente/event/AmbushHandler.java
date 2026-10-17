@@ -13,6 +13,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -36,6 +38,25 @@ public class AmbushHandler {
      * de vigilia, §7): la campana calla la noche... pero atrae sombras.
      */
     private static final Map<UUID, Long> AMBUSH_SILENCED_UNTIL = new HashMap<>();
+
+    /** Limpia el estado de emboscada de un jugador al cerrar sesion. */
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        UUID id = event.getEntity().getUUID();
+        NEXT_CHECK.remove(id);
+        NEXT_AMBUSH.remove(id);
+        AMBUSH_SILENCED_UNTIL.remove(id);
+        ElSilenteEntity.clearPendingSpawns(id);
+    }
+
+    /** Vacia todo el estado de sesion al parar el servidor. */
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent event) {
+        NEXT_CHECK.clear();
+        NEXT_AMBUSH.clear();
+        AMBUSH_SILENCED_UNTIL.clear();
+        ElSilenteEntity.clearPendingSpawns();
+    }
 
     /** Cancela la emboscada de esta noche para el jugador (llamado por la Campana). */
     public static void silenceAmbush(ServerPlayer player) {
@@ -114,7 +135,7 @@ public class AmbushHandler {
     }
 
     private static void processPendingSpawns(MinecraftServer server) {
-        Iterator<ElSilenteEntity.PendingSpawn> iterator = ElSilenteEntity.PENDING_SPAWNS.iterator();
+        Iterator<ElSilenteEntity.PendingSpawn> iterator = ElSilenteEntity.pendingSpawnIterator();
         while (iterator.hasNext()) {
             ElSilenteEntity.PendingSpawn pending = iterator.next();
             ServerPlayer player = server.getPlayerList().getPlayer(pending.playerId);

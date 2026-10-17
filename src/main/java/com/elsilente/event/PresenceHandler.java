@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
@@ -74,6 +75,21 @@ public class PresenceHandler {
         if (event.getEntity() instanceof ServerPlayer player) {
             sync(player, getLevel(player));
         }
+    }
+
+    /** Descarta la presencia de un jugador al cerrar sesion (no reutilizar UUIDs). */
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        UUID id = event.getEntity().getUUID();
+        PRESENCE.remove(id);
+        NEXT_EVAL.remove(id);
+    }
+
+    /** Vacia la presencia de todos los jugadores al parar el servidor. */
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent event) {
+        PRESENCE.clear();
+        NEXT_EVAL.clear();
     }
 
     @SubscribeEvent

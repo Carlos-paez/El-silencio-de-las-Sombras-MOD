@@ -15,6 +15,9 @@ import java.util.function.Supplier;
  */
 public class NightmareFlashPacket {
 
+    /** Duracion por defecto del overlay de pesadilla en ticks (3 s). */
+    public static final int DEFAULT_DURATION = 60;
+
     /** Duracion del overlay en ticks (3 s). */
     public final int duration;
 

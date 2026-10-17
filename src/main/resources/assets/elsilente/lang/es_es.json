@@ -6,7 +6,7 @@
   "item.elsilente.corazon_silente": "Corazon Silente",
   "item.elsilente.amuleto_latido": "Amuleto del Latido",
   "item.elsilente.simbolo_alba": "S\u00edmbolo del Alba",
-  "item.elsilente.trofeo_umbral": "Trofeo del Umbral",
+  "block.elsilente.trofeo_umbral": "Trofeo del Umbral",
   "item.elsilente.guadana_segador": "Guada\u00f1a del Segador",
   "item.elsilente.lampara_penitente": "L\u00e1mpara del Penitente",
   "item.elsilente.el_silente_spawn_egg": "Huevo de El Silente",
@@ -70,5 +70,10 @@
   "elsilente.tooltip.guadana.darkness": "Oscuridad de 5 segundos con cada golpe",
   "elsilente.tooltip.guadana.night": "+30% de da\u00f1o si es de noche",
   "elsilente.tooltip.guadana.souls": "Almas recogidas: %s/%s",
-  "elsilente.tooltip.guadana.souls_full": "Llena: el pr\u00f3ximo golpe libera las almas"
+  "elsilente.tooltip.guadana.souls_full": "Llena: el pr\u00f3ximo golpe libera las almas",
+  "elsilente.tooltip.amuleto": "Late cuando \u00c9l est\u00e1 cerca...",
+  "elsilente.tooltip.simbolo.lore": "\u00danico golpe que una Sombra no puede resistir",
+  "elsilente.chest.silente": "Cofre del Silente",
+  "elsilente.message.theft.stolen": "Algo ha sido tomado de ti...",
+  "elsilente.message.theft.trail": "El Amuleto del Latido latir\u00e1 hacia lo robado."
 }

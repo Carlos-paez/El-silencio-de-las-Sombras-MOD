@@ -18,7 +18,7 @@ public class AmuletItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal("Late cuando \u00c9l est\u00e1 cerca...")
+        tooltip.add(Component.translatable("elsilente.tooltip.amuleto")
                 .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
     }
 }

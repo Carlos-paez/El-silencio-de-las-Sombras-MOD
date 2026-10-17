@@ -7,9 +7,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -92,6 +95,39 @@ public class TrofeoUmbralBlockEntity extends BlockEntity {
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
         TROPHIES.clear();
+    }
+
+    /**
+     * Reconstruye el registro al cargar un chunk: los trofeos ya existentes
+     * (partida recargada, chunks que vuelven a entrar en rango) no disparan
+     * onPlace, por lo que su zona segura se restaura aqui. Sin esto, un trofeo
+     * dejaba de proteger al recargar el mundo (Bug 3 de REVISION.md).
+     */
+    @SubscribeEvent
+    public static void onChunkLoad(ChunkEvent.Load event) {
+        if (!(event.getLevel() instanceof ServerLevel level)
+                || !(event.getChunk() instanceof LevelChunk chunk)) {
+            return;
+        }
+        for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
+            if (blockEntity instanceof TrofeoUmbralBlockEntity) {
+                track(level, blockEntity.getBlockPos());
+            }
+        }
+    }
+
+    /** Retira el registro de un chunk que se descarga (evita entradas huerfanas). */
+    @SubscribeEvent
+    public static void onChunkUnload(ChunkEvent.Unload event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        Set<BlockPos> set = TROPHIES.get(level.dimension());
+        if (set == null || set.isEmpty()) {
+            return;
+        }
+        ChunkPos chunk = event.getChunk().getPos();
+        set.removeIf(pos -> (pos.getX() >> 4) == chunk.x && (pos.getZ() >> 4) == chunk.z);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TrofeoUmbralBlockEntity be) {

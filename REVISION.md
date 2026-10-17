@@ -5,8 +5,16 @@
 > Forge 1.20.1) y `minecraft-world-generation`. Incluye **instrucciones de
 > implementación** para corregir lo encontrado en una sesión posterior.
 >
-> **Estado: pendiente de implementación.** Ninguna corrección de este documento se
-> ha aplicado todavía al código.
+> **Estado: corregido (sesión 2026-10-16).** Los **Bugs 1 y 2** ya estaban
+> resueltos (las 3 lang coinciden y usan `block.elsilente.trofeo_umbral`). Se
+> completaron el **Punto 4** (limpieza de estado en `DreamHandler` y
+> `TheftHandler`; `AmbushHandler`/`PresenceHandler` ya la tenían), el **Punto 5**
+> (constante `DEFAULT_DURATION` movida a `NightmareFlashPacket`) y el **Bug 3**
+> (sal persistente vía `SaltBarrierData`/`SavedData` + reconstrucción del trofeo
+> en `ChunkEvent.Load`), además del pulido §4.1 (cadenas a lang) y §4.2 (fases del
+> Umbral persistidas) y §4.6 (tags `swords`/`mineable`).
+> **Pendiente por decisión de diseño:** §4.3 (pesos de spawn) y §4.5 (números
+> mágicos en config): afectan al balance/frecuencia del terror.
 
 ---
 

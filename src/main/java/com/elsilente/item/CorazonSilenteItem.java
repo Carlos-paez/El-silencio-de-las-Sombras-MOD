@@ -79,8 +79,8 @@ public class CorazonSilenteItem extends Item {
 
         // Coste: su corazon llama. Presencia +25 y una manifestacion cerca.
         PresenceHandler.raise(serverPlayer, 25);
-        ElSilenteEntity.PENDING_SPAWNS.add(new ElSilenteEntity.PendingSpawn(player.getUUID(),
-                now + 1200L + level.getRandom().nextInt(1800)));
+        ElSilenteEntity.queuePendingSpawn(player.getUUID(),
+                now + 1200L + level.getRandom().nextInt(1800));
 
         // Latido estridente + susurro de respuesta.
         level.playSound(null, player.blockPosition(), ModSounds.HEARTBEAT.get(),

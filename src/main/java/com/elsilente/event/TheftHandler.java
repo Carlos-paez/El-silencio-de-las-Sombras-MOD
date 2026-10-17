@@ -15,7 +15,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -46,7 +48,19 @@ public class TheftHandler {
         return STOLEN_CHESTS.get(playerId);
     }
 
-    /** Al abrir el cofre se recupera el botin y se corta el rastro. */
+    /** Corta el rastro del botin de un jugador al cerrar sesion. */
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        STOLEN_CHESTS.remove(event.getEntity().getUUID());
+    }
+
+    /** Vacia el rastro de botines al parar el servidor. */
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent event) {
+        STOLEN_CHESTS.clear();
+    }
+
+    /*     * Al abrir el cofre se recupera el botin y se corta el rastro. */
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (event.getEntity().level().isClientSide) {
@@ -118,15 +132,15 @@ public class TheftHandler {
         level.setBlock(spot, Blocks.CHEST.defaultBlockState(), 3);
         if (level.getBlockEntity(spot) instanceof ChestBlockEntity chest) {
             chest.setItem(0, stolen);
-            chest.setCustomName(Component.literal("Cofre del Silente"));
+            chest.setCustomName(Component.translatable("elsilente.chest.silente"));
             chest.setChanged();
         }
 
         STOLEN_CHESTS.put(player.getUUID(), spot);
 
-        player.sendSystemMessage(Component.literal("Algo ha sido tomado de ti...")
+        player.sendSystemMessage(Component.translatable("elsilente.message.theft.stolen")
                 .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
-        player.sendSystemMessage(Component.literal("El Amuleto del Latido latira hacia lo robado.")
+        player.sendSystemMessage(Component.translatable("elsilente.message.theft.trail")
                 .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
     }
 
