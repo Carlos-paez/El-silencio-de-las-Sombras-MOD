@@ -32,6 +32,8 @@ public class ModCreativeTabs {
                         output.accept(ModBlocks.TROFEO_UMBRAL.get());
                         output.accept(ModBlocks.LINEA_SAL.get());
                         output.accept(ModItems.CAMPANA_VIGILIA.get());
+                        output.accept(ModItems.ESPEJO_OBSIDIANA.get());
+                        output.accept(ModItems.INCIENSO_CALMA.get());
                         output.accept(ModItems.PORTAL_UMBRAL.get());
                         output.accept(ModItems.EL_SILENTE_SPAWN_EGG.get());
                         output.accept(ModItems.SOMBRA_DEBIL_SPAWN_EGG.get());

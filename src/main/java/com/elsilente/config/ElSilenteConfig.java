@@ -43,6 +43,11 @@ public final class ElSilenteConfig {
 
         // --- Presencia acumulativa (PresenceHandler + FX client) ---
         public final ForgeConfigSpec.BooleanValue presenceEnabled;
+        public final ForgeConfigSpec.BooleanValue presenceHud;
+
+        // --- Pesadilla al dormir con Sombras cerca (DreamHandler) ---
+        public final ForgeConfigSpec.BooleanValue nightmareEnabled;
+        public final ForgeConfigSpec.DoubleValue nightmareHealthFraction;
 
         // --- La base deja de ser segura (abrir puertas al acechar) ---
         public final ForgeConfigSpec.BooleanValue openDoorsEnabled;
@@ -52,6 +57,7 @@ public final class ElSilenteConfig {
         public final ForgeConfigSpec.BooleanValue bellEnabled;
         public final ForgeConfigSpec.IntValue symbolCharges;
         public final ForgeConfigSpec.IntValue saltRadius;
+        public final ForgeConfigSpec.IntValue saltCircleRadius;
         public final ForgeConfigSpec.IntValue trophyZoneRadius;
         public final ForgeConfigSpec.IntValue trophyRepelRadius;
 
@@ -87,6 +93,14 @@ public final class ElSilenteConfig {
                     .comment("Ticks de mirada sostenida que disuelven a El Silente en STALK (20 ticks = 1 s).")
                     .defineInRange("stareTicksToVanish", 10, 2, 200);
 
+            nightmareEnabled = builder
+                    .comment("Pesadilla: al despertar con una Sombra Debil cerca te deja con parte de la vida.")
+                    .define("nightmareEnabled", true);
+            nightmareHealthFraction = builder
+                    .comment("Fraccion de la vida MAXIMA a la que te deja la pesadilla (0.5 = mitad).",
+                            "0.9 para perfiles no-hardcore; con nightmareEnabled=false no se aplica.")
+                    .defineInRange("nightmareHealthFraction", 0.5D, 0.1D, 1.0D);
+
             builder.pop();
             builder.push("spawns");
 
@@ -105,6 +119,10 @@ public final class ElSilenteConfig {
                     .comment("En fase STALK, El Silente abre las puertas de madera para cruzar hacia ti.")
                     .define("openDoorsEnabled", true);
 
+            presenceHud = builder
+                    .comment("Muestra un medidor discreto de presencia (0-100) encima de la barra rapida.")
+                    .define("presenceHud", true);
+
             builder.pop();
             builder.push("defenses");
 
@@ -120,6 +138,9 @@ public final class ElSilenteConfig {
             saltRadius = builder
                     .comment("Radio (bloques) en que una Linea de sal bloquea el spawn natural de Sombras.")
                     .defineInRange("saltRadius", 12, 4, 32);
+            saltCircleRadius = builder
+                    .comment("Radio (bloques) de una sal CONSAGRADA (Circulo de sal, con Corazon Silente).")
+                    .defineInRange("saltCircleRadius", 24, 8, 64);
             trophyZoneRadius = builder
                     .comment("Radio (bloques) de la zona segura del Trofeo del Umbral contra El Silente.")
                     .defineInRange("trophyZoneRadius", 12, 4, 32);

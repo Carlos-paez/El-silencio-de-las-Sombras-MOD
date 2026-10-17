@@ -1,7 +1,9 @@
 package com.elsilente.client;
 
 import com.elsilente.ElSilenteMod;
+import com.elsilente.config.ElSilenteConfig;
 import com.elsilente.registry.ModSounds;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
@@ -157,7 +159,69 @@ public class PresenceFxHandler {
         @SubscribeEvent
         public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
             event.registerAboveAll("presence_vignette", ModBus::renderVignette);
+            event.registerAboveAll("presence_meter", ModBus::renderMeter);
             event.registerAboveAll("nightmare_flash", ClientNightmare::render);
+        }
+
+        /**
+         * Medidor sutil de presencia (§5.3 de REVISION.md): 10 marcas sobre la
+         * barra rapida que se encienden de gris azulado a purpura y a rojo.
+         * Solo aparece a partir de presencia 5 y late por encima de 80, para no
+         * ensuciar la pantalla al principio de la partida.
+         */
+        private static void renderMeter(Gui gui, GuiGraphics graphics, float partialTick,
+                                        int width, int height) {
+            if (!ElSilenteConfig.COMMON.presenceHud.get()) {
+                return;
+            }
+            int level = ClientPresence.getLevel();
+            if (level < 5) {
+                return;
+            }
+            int marks = 10;
+            int lit = (int) Math.ceil(level * marks / (double) ClientPresence.MAX);
+            int markWidth = 4;
+            int gap = 2;
+            int total = marks * markWidth + (marks - 1) * gap;
+            int left = width / 2 - total / 2;
+            int top = height - 48;
+            int bottom = top + 2;
+
+            // Latido lento al borde del maximo: el mundo esta a punto de romperse.
+            float alpha = 1.0F;
+            if (level >= 80) {
+                float phase = (Util.getMillis() % 1600L) / 1600.0F;
+                alpha = 0.65F + 0.35F * (float) Math.abs(Math.sin(phase * Math.PI));
+            }
+
+            for (int i = 0; i < marks; i++) {
+                int x = left + i * (markWidth + gap);
+                if (i < lit) {
+                    float t = i / (float) (marks - 1);
+                    int rgb = t < 0.5F
+                            ? lerpColor(0x3A4356, 0x7A4FBF, t * 2.0F)
+                            : lerpColor(0x7A4FBF, 0xC0392B, (t - 0.5F) * 2.0F);
+                    int a = (int) (200.0F * alpha);
+                    graphics.fill(x, top, x + markWidth, bottom, (a << 24) | rgb);
+                } else {
+                    // Marca apagada: solo un punto tenue de referencia.
+                    graphics.fill(x, top, x + markWidth, bottom, 0x28202028);
+                }
+            }
+        }
+
+        /** Mezcla lineal entre dos colores RGB (sin alfa). */
+        private static int lerpColor(int from, int to, float t) {
+            int fr = (from >> 16) & 0xFF;
+            int fg = (from >> 8) & 0xFF;
+            int fb = from & 0xFF;
+            int tr = (to >> 16) & 0xFF;
+            int tg = (to >> 8) & 0xFF;
+            int tb = to & 0xFF;
+            int r = (int) (fr + (tr - fr) * t);
+            int g = (int) (fg + (tg - fg) * t);
+            int b = (int) (fb + (tb - fb) * t);
+            return (r << 16) | (g << 8) | b;
         }
 
         private static void renderVignette(Gui gui, GuiGraphics graphics, float partialTick,

@@ -14,6 +14,8 @@
   "item.elsilente.umbral_spawn_egg": "The Threshold Spawn Egg",
   "block.elsilente.linea_sal": "Salt Line",
   "item.elsilente.campana_vigilia": "Vigil Bell",
+  "item.elsilente.espejo_obsidiana": "Obsidian Mirror",
+  "item.elsilente.incienso_calma": "Calming Incense",
   "subtitles.elsilente.silente.nightmare": "Something watched you while you slept",
   "subtitles.elsilente.silente.shadow_idle": "A shadow whispers in the dark",
   "subtitles.elsilente.silente.umbral_roar": "The Threshold roars",
@@ -78,5 +80,14 @@
   "elsilente.message.theft.trail": "The Heartbeat Amulet will beat toward what was stolen.",
   "elsilente.message.nemesis.marked": "Its eyes have recognised you: it will no longer forget your face.",
   "elsilente.night.vigilia": "The moon is full and the veil grows thin...",
-  "elsilente.night.cosecha": "Tonight something comes to collect what is its own..."
+  "elsilente.night.cosecha": "Tonight something comes to collect what is its own...",
+  "elsilente.tooltip.espejo": "Returns a nearby Silent One's gaze...",
+  "elsilente.tooltip.espejo.hint": "Right-click: banishes it (16 blocks). It cracks with use.",
+  "elsilente.tooltip.incienso": "An aroma that calms the shadow world.",
+  "elsilente.tooltip.incienso.hint": "Right-click: 30 s without the Silent One chasing or ambushing you.",
+  "elsilente.message.mirror.empty": "The mirror reflects nothing...",
+  "elsilente.message.mirror.reflect": "You return its gaze: it is banished with a mute scream.",
+  "elsilente.message.incense": "The aroma wraps around you; for a moment, the world stops watching you.",
+  "elsilente.message.saltcircle": "You consecrate the salt: the protective circle widens.",
+  "elsilente.message.saltcircle.already": "This salt is already consecrated."
 }

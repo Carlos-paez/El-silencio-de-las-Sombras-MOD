@@ -1,9 +1,6 @@
 package com.elsilente.network;
 
-import com.elsilente.client.ClientPresence;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
@@ -29,8 +26,8 @@ public class PresenceSyncPacket {
     }
 
     public static void handle(PresenceSyncPacket msg, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() ->
-                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientPresence.setLevel(msg.level)));
+        // El puente no menciona clases de cliente: es seguro en servidor dedicado.
+        ctx.get().enqueueWork(() -> ClientPacketBridge.presence(msg.level));
         ctx.get().setPacketHandled(true);
     }
 }

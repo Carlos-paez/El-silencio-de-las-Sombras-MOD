@@ -166,18 +166,17 @@ public final class ReinoHandler {
      * ainda no existen. Si teletransportamos al jugador usando solo el
      * heightmap sin garantizar terreno, cae al vacio (no hay chunk cargado) y
      * muere. Por eso:
-     *   1. Pre-generamos los chunks alrededor del punto de llegada.
+     *   1. Cargamos el chunk del punto de llegada (solo ese: pre-generar el
+     *      3x3 completo bloqueaba el hilo del servidor y daba un tiron al
+     *      cruzar, §4.4 de REVISION.md). Al llegar, el jugador ya mantiene
+     *      cargado su alrededor con su ticket normal.
      *   2. Recalculamos el Y sobre terreno ya generado.
      *   3. Si aun asi no hay suelo solido debajo, coloca una plataforma de
      *      obsidiana para que nunca haya vacio bajo los pies.
      */
     private static BlockPos safeArrival(ServerLevel level, int x, int z) {
-        // Fuerza la generacion de los 9 chunks (3x3) alrededor del destino.
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                level.getChunk((x >> 4) + dx, (z >> 4) + dz);
-            }
-        }
+        // Fuerza la generacion del chunk de destino (el heightmap lo exige).
+        level.getChunk(x >> 4, z >> 4);
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
         BlockPos arrival = new BlockPos(x, y, z);
         // Sin suelo solido debajo -> plataforma de obsidiana (nunca vacio).

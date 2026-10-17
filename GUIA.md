@@ -56,11 +56,13 @@ logras arrancarle al silencio.
 - De noche o a menos de 7 de luz, empiezan a aparecer **Sombras Débiles** y
   susurros. **El Silente** te observa desde la oscuridad (ojos blancos).
 - **Mecánica**: cuanta más oscuridad y más emboscadas, más sube tu
-  **presencia** (0–100, invisible). A partir de 30 la niebla se espesa, a 40
+  **presencia** (0–100, con un medidor de 10 marcas sobre la barra rápida). A
+  partir de 30 la niebla se espesa, a 40
   tienes **alucinaciones** (susurros y humo falso detrás de ti) y a 60 los
   bordes de la pantalla se oscurecen.
-- Si duermes con una Sombra cerca, **despiertas con la mitad de tu vida** y
-  la frase *«¡Algo te observaba mientras dormías!»*.
+- Si duermes con una Sombra cerca, **despiertas con parte de tu vida** (la
+  mitad por defecto, configurable) y la frase *«¡Algo te observaba mientras
+  dormías!»*.
 
 ### Fase 2 — Aprender a verte
 - La mirada es tu primera arma: fijarte en El Silente en fase STALK (0,5 s)
@@ -117,6 +119,8 @@ logras arrancarle al silencio.
 | **Símbolo del Alba** | Corazón Silente / Obsidiana / Palo (vertical) | 1 |
 | **Amuleto del Latido** | Hilo · Oro · Hilo / Oro · Corazón · Oro / — · Oro · — | 1 |
 | **Campana de vigilia** | Campana + 2 Arena de almas (sin forma) | 1 |
+| **Espejo de Obsidiana** | Obsidiana en aspa + Cristal (centro) | 1 |
+| **Incienso de Calma** | Palo + Pólvora + Azúcar + Polvo de piedra luminosa (sin forma) | 4 |
 
 > La **Lámpara del Penitente** no tiene receta: se obtiene en creativo (y en
 > el futuro, en ruinas/cofres). La **Guadaña**, el **Trofeo** y la **Grieta**
@@ -132,7 +136,7 @@ logras arrancarle al silencio.
   Amuleto del Latido.
 
 ### Símbolo del Alba (`elsilente:simbolo_alba`)
-- Daño **6**; se repara con obsidiana.
+- Daño **6**; no tiene durabilidad (es irrompible): su único recurso son las cargas.
 - **Único arma que daña a las Sombras Débiles** (son invulnerables a todo lo
   demás).
 - **Cargas de luz** (3 por defecto, configurable):
@@ -163,6 +167,26 @@ logras arrancarle al silencio.
   **spawn natural** de Sombras. **No detiene emboscadas** y se consume con el
   tiempo/la lluvia: hay que reponerla.
 
+### Círculo de sal (sal consagrada)
+- **Clic derecho sobre una Línea de sal con un Corazón Silente**: la consagras
+  (consume el corazón). Esa sal pasa a proteger **24 bloques** (configurable)
+  en vez de 12, y queda guardada en disco. La sal consagrada es la respuesta a
+  largo plazo contra los spawns.
+
+### Espejo de Obsidiana (`elsilente:espejo_obsidiana`)
+- **Clic derecho**: si El Silente está a **16 bloques** o menos, le devuelves su
+  mirada y lo **destierra** (desaparece sin dejar rastro de reaparición, a
+  diferencia de su retirada normal). Si no hay ninguno, el espejo «no refleja
+  nada».
+- Tiene **16 usos** (se agrieta) y **10 s** de enfriamiento. Es el botón de
+  pánico cuando te ha emboscado de noche.
+
+### Incienso de Calma (`elsilente:incienso_calma`)
+- **Clic derecho**: te envuelve en un aroma de **30 s** durante el que El Silente
+  **no inicia ni sostiene persecución** (si ya te perseguía, se retira) y las
+  **emboscadas se suspenden**. Además baja la presencia **−15**.
+- Consumible (4 por crafteo). No es una muralla: solo te compra tiempo.
+
 ### Campana de vigilia (`elsilente:campana_vigilia`)
 - Clic derecho: **cancela la emboscada programada** de esa noche… pero su
   bronce llama a **1–2 Sombras Débiles** (el coste del poder). Enfriamiento:
@@ -192,7 +216,8 @@ logras arrancarle al silencio.
 
 ## 🎮 Jugabilidad: las reglas invisibles
 
-- **Presencia acumulativa** (0–100 por jugador, invisible, configurable):
+- **Presencia acumulativa** (0–100 por jugador, medidor sutil sobre la barra
+  rápida, configurable):
   - *Sube*: emboscada +20 · despertar con pesadilla +20 · noche a oscuridad
     +2 cada 10 s · usar un Corazón Silente +25.
   - *Baja*: luz ≥ 8 → −2 cada 10 s · dormir sin incidentes −10.
@@ -216,6 +241,15 @@ logras arrancarle al silencio.
   tierra de almas agrietada, lápida, lectern con **«El diario del Vigía»** y
   un cofre con Corazón Silente + piezas del ritual. Descubrimiento premia la
   exploración.
+- **Noches especiales**: al caer la noche, a veces el mundo avisa. En **Noche
+  de Vigilia** (luna llena) las emboscadas son **×2**; en **Noche de Cosecha**
+  (cada 11 días) son **×3** y el robo se lleva **dos** objetos. Anuncio sutil
+  en el chat; se apagan con `events.nightEventsEnabled`.
+- **Nemesis (rencor persistente)**: el mundo te recuerda. Morir a manos de El
+  Silente, ser emboscado o despertar con pesadilla sube su **rencor** (0–100,
+  guardado por jugador). A partir de 75 aparece **marcado**: más rápido y ya no
+  se disuelve si le miras. Derrotarlo baja el rencor (−20; −40 el Silente
+  Verdadero). El rencor suma hasta **+50 %** de probabilidad de emboscada.
 
 ---
 
@@ -242,12 +276,20 @@ logras arrancarle al silencio.
 | `general.ambushCooldownTicks` | `12000` | Enfriamiento por jugador |
 | `general.theftEnabled` | `true` | Robo de botín al morir |
 | `general.snuffLightsEnabled` | `true` | Apaga luces en STALK |
+| `general.stareTicksToVanish` | `10` | Ticks de mirada para disolverlo |
+| `general.nightmareEnabled` | `true` | Pesadilla al dormir con Sombras |
+| `general.nightmareHealthFraction` | `0.5` | Vida a la que te deja (`0.9` = suave) |
 | `spawns.maxShadowsPerPlayer` | `6` | Cupo de Sombras por jugador |
 | `presence.presenceEnabled` | `true` | Sistema de presencia |
+| `presence.presenceHud` | `true` | Medidor de presencia en el HUD |
 | `presence.openDoorsEnabled` | `true` | Abre puertas al acechar |
 | `defenses.saltEnabled` | `true` | Línea de sal activa |
+| `defenses.saltRadius` | `12` | Radio de la Línea de sal |
+| `defenses.saltCircleRadius` | `24` | Radio de la sal consagrada (Círculo de sal) |
 | `defenses.bellEnabled` | `true` | Campana de vigilia activa |
 | `defenses.symbolCharges` | `3` | Cargas del Símbolo del Alba |
+| `events.nightEventsEnabled` | `true` | Noches especiales (Vigilia y Cosecha) |
+| `events.harvestNightPeriodDays` | `11` | Cada cuántos días cae una Noche de Cosecha |
 | `endgame.realmEnabled` | `true` | La muerte del Umbral abre la Grieta |
 
 ---
@@ -259,6 +301,8 @@ logras arrancarle al silencio.
 /give @s elsilente:simbolo_alba
 /give @s elsilente:linea_sal
 /give @s elsilente:campana_vigilia
+/give @s elsilente:espejo_obsidiana
+/give @s elsilente:incienso_calma
 /give @s elsilente:amuleto_latido
 /summon elsilente:sombra_debil ~ ~ ~
 /summon elsilente:el_silente ~ ~ ~

@@ -47,6 +47,8 @@ public class SimboloAlbaItem extends SwordItem {
 
     /** NBT con las cargas de luz restantes. */
     private static final String TAG_CHARGES = "AlbaCargas";
+    /** NBT vanilla que marca el arma como irrompible. */
+    private static final String TAG_UNBREAKABLE = "Unbreakable";
     /** Radio del pulso de alba (bloques). */
     private static final double PULSE_RADIUS = 12.0D;
     /** Daño adicional del golpe cargado contra El Silente. */
@@ -110,12 +112,29 @@ public class SimboloAlbaItem extends SwordItem {
         stack.getOrCreateTag().putInt(TAG_CHARGES, Math.max(0, Math.min(maxCharges(), value)));
     }
 
+    /**
+     * El Simbolo del Alba no se gasta: su unico recurso son las cargas de luz
+     * (§5.2 de REVISION.md). El {@code Tier} del arma solo aporta daño y
+     * encantabilidad, no durabilidad. Se aplica el NBT vanilla
+     * {@code Unbreakable}, asi que tampoco hay que repararlo.
+     */
+    private static void ensureUnbreakable(ItemStack stack) {
+        CompoundTag tag = stack.getOrCreateTag();
+        if (!tag.getBoolean(TAG_UNBREAKABLE)) {
+            tag.putBoolean(TAG_UNBREAKABLE, true);
+        }
+        if (stack.getDamageValue() != 0) {
+            stack.setDamageValue(0);
+        }
+    }
+
     // -------------------------------------------------------------------------
     // Golpe cargado contra El Silente
     // -------------------------------------------------------------------------
 
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        ensureUnbreakable(stack);
         boolean hit = super.hurtEnemy(stack, target, attacker);
         if (!hit || !(target instanceof ElSilenteEntity) || attacker.level().isClientSide) {
             return hit;
@@ -228,6 +247,8 @@ public class SimboloAlbaItem extends SwordItem {
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, level, entity, slot, selected);
+        // Sin durabilidad: el desgaste de golpear/minar se revierte aqui (§5.2).
+        ensureUnbreakable(stack);
         if (!selected || level.isClientSide || entity.tickCount % 20 != 0) {
             return;
         }

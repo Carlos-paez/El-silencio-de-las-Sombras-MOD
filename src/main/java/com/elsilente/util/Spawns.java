@@ -1,9 +1,11 @@
 package com.elsilente.util;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -81,8 +83,17 @@ public final class Spawns {
             if (!level.getBlockState(surface.above()).isAir()) {
                 continue;
             }
-            BlockState below = level.getBlockState(surface.below());
+            BlockPos belowPos = surface.below();
+            BlockState below = level.getBlockState(belowPos);
             if (!below.isSolid()) {
+                continue;
+            }
+            // Nunca encima de una granja (estropearia el cultivo) ni de un
+            // soporte que no aguante un cofre encima (§4.7 de REVISION.md).
+            if (below.is(Blocks.FARMLAND)) {
+                continue;
+            }
+            if (!below.isFaceSturdy(level, belowPos, Direction.UP)) {
                 continue;
             }
             return surface;

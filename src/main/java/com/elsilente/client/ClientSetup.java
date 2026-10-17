@@ -2,15 +2,36 @@ package com.elsilente.client;
 
 import com.elsilente.ElSilenteMod;
 import com.elsilente.event.ReinoHandler;
+import com.elsilente.network.ClientPacketBridge;
 import com.elsilente.registry.ModEntities;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 @Mod.EventBusSubscriber(modid = ElSilenteMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class ClientSetup {
+
+    /**
+     * Conecta los paquetes de red con los efectos de cliente (Punto 5 de
+     * REVISION.md): el codigo comun nunca importa {@code com.elsilente.client}.
+     */
+    @SubscribeEvent
+    public static void onClientSetup(FMLClientSetupEvent event) {
+        ClientPacketBridge.install(new ClientPacketBridge.Sink() {
+            @Override
+            public void nightmareFlash(int durationTicks) {
+                ClientNightmare.trigger(durationTicks);
+            }
+
+            @Override
+            public void presence(int level) {
+                ClientPresence.setLevel(level);
+            }
+        });
+    }
 
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {

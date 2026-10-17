@@ -1,9 +1,6 @@
 package com.elsilente.network;
 
-import com.elsilente.client.ClientNightmare;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
@@ -34,9 +31,8 @@ public class NightmareFlashPacket {
     }
 
     public static void handle(NightmareFlashPacket msg, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() ->
-                DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                        () -> () -> ClientNightmare.trigger(msg.duration)));
+        // El puente no menciona clases de cliente: es seguro en servidor dedicado.
+        ctx.get().enqueueWork(() -> ClientPacketBridge.nightmareFlash(msg.duration));
         ctx.get().setPacketHandled(true);
     }
 }

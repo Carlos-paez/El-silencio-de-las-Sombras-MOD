@@ -92,7 +92,7 @@ public class AmuletHandler {
      * pendiente (rastro del botin de TheftHandler). Mas cuanto mas cerca.
      */
     private static void trailHeartbeat(Player player) {
-        BlockPos chest = TheftHandler.getStolenChest(player.getUUID());
+        BlockPos chest = TheftHandler.getStolenChest(player);
         if (chest == null || !player.level().isLoaded(chest)) {
             TRAIL_TIMERS.remove(player.getUUID());
             return;

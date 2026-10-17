@@ -332,3 +332,28 @@ Mejoras de sensación de juego sin dependencias nuevas, verificadas con
 - [x] Corazón Silente con uso activo (riesgo/recompensa)
 - [x] Lámpara con destello activo
 - [x] Guadaña con carga de almas
+
+**§15 Terror sostenido: nemesis, noches especiales y defensas nuevas**
+- [x] **Nemesis persistente** (`NemesisHandler`): rencor 0–100 por jugador en sus
+      datos persistentes; sube al morir a manos de El Silente (+15), al ser
+      emboscado (+5) y en las pesadillas (+5); baja al derrotarlo (−20 / −40 el
+      Silente Verdadero). Hasta +50 % de emboscada; a 75 aparece **marcado**
+      (más rápido e insensible a la mirada, persistido en NBT).
+- [x] **Eventos de noche** (`NightEventsHandler`): Noche de Vigilia (luna llena,
+      emboscadas ×2) y Noche de Cosecha (cada 11 días, emboscadas ×3 y robo
+      doble), anunciadas de forma sutil; sección `events` en la config.
+- [x] **Espejo de Obsidiana** (`EspejoObsidianaItem`): destierra a El Silente a
+      ≤16 b (16 usos, 10 s de enfriamiento). Textura 64×64 por SDF.
+- [x] **Incienso de Calma** (`IncensoCalmaItem` + `IncenseHandler`): aura de
+      30 s sin persecución ni emboscadas (presencia −15). Textura 64×64 por SDF.
+- [x] **Círculo de sal**: consagrar una Línea de sal con un Corazón Silente
+      amplía su radio a 24 b (`defenses.saltCircleRadius`), persistido en
+      `SaltBarrierData`.
+
+**Ronda 3 — correcciones de `REVISION.md` y accesibilidad**
+- [x] `SimboloAlbaItem` irrompible (NBT `Unbreakable`; §5.2).
+- [x] `Spawns.findChestSpot` evita granjas y caras no sólidas (§4.7).
+- [x] `ClientPacketBridge`: el código común no importa `com.elsilente.client.*`
+      (servidor dedicado seguro).
+- [x] HUD de presencia + pesadilla configurable (`presence.presenceHud`,
+      `general.nightmareEnabled`, `general.nightmareHealthFraction`).

@@ -1171,6 +1171,62 @@ def make_amuleto():
     return _render_item(paint)
 
 
+def make_espejo():
+    """Espejo de Obsidiana (64x64): marco facetado con luna frio y grieta."""
+    def paint(x, y, img, size):
+        # Marco de obsidiana (caja redondeada).
+        frame = _sd_box(x, y, 0.0, 0.0, 0.40, 0.46, 0.10)
+        fcov, fluz = _shade(frame, size, bevel=0.06)
+        facet = 0.85 + 0.15 * np.cos(np.arctan2(y, x) * 8.0)
+        obs = np.array((0.075, 0.055, 0.115), np.float32) * (fluz * facet)[..., None]
+        _over(img, obs, fcov)
+
+        # Luna interior (cristal con gradiente frio).
+        glass = _sd_box(x, y, 0.0, 0.0, 0.30, 0.36, 0.03)
+        gcov = np.clip(0.5 - glass * size, 0.0, 1.0)
+        g = np.clip(0.5 + (y - x) * 0.9, 0.0, 1.0)
+        glass_col = (np.array((0.30, 0.38, 0.55), np.float32) * (1 - g)[..., None] +
+                     np.array((0.72, 0.80, 0.95), np.float32) * g[..., None])
+        _over(img, glass_col, gcov)
+        _add(img, (0.95, 0.98, 1.0),
+             np.exp(-(((x + 0.18) ** 2 + (y + 0.20) ** 2) / 0.010)) * 0.50 * gcov)
+
+        # Grieta diagonal (uso).
+        crack = _sd_polyline(x, y, [(-0.30, -0.30), (0.02, -0.05), (0.12, 0.16), (0.30, 0.30)], 0.006)
+        _over(img, (0.05, 0.05, 0.08), np.clip(0.5 - crack * size, 0.0, 1.0) * 0.70 * gcov)
+
+        # Contorno oscuro del marco.
+        _over(img, (0.02, 0.015, 0.04), (1.0 - _sstep(0.0, 0.020, -frame)) * 0.60 * fcov)
+    return _render_item(paint)
+
+
+def make_incienso():
+    """Incienso de Calma (64x64): varilla con brasa encendida y voluta de humo."""
+    def paint(x, y, img, size):
+        # Varilla de madera (cilindro vertical).
+        stick = _sd_box(x, y, 0.0, 0.20, 0.035, 0.32, 0.03)
+        scov, sluz = _shade(stick, size, bevel=0.03)
+        t = np.clip(y * 1.4, 0.0, 1.0)
+        wood = np.array((0.58, 0.42, 0.24), np.float32) * (1.0 - 0.35 * t)[..., None]
+        _over(img, wood * sluz[..., None], scov)
+
+        # Brasa en la punta.
+        ember = _sd_disc(x, y, 0.0, -0.14, 0.055)
+        ecov, _ = _shade(ember, size, bevel=0.02)
+        _over(img, (0.95, 0.35, 0.12), ecov)
+        _add(img, (1.0, 0.75, 0.35),
+             np.exp(-((x ** 2 + (y + 0.15) ** 2) / 0.0009)) * 1.10 * ecov)
+
+        # Voluta de humo tenue subiendo.
+        smoke = _sd_polyline(x, y, [(0.0, -0.20), (0.07, -0.30), (0.02, -0.40), (-0.06, -0.49)], 0.018)
+        _over(img, (0.78, 0.80, 0.86), np.clip(0.5 - smoke * size, 0.0, 1.0) * 0.40)
+
+        # Halo calido.
+        _add(img, (1.0, 0.60, 0.30),
+             np.exp(-((x ** 2 + (y + 0.12) ** 2) / 0.020)) * 0.22)
+    return _render_item(paint)
+
+
 def generate_textures():
     print("Generando texturas...")
     # --keep-art: no pisa los PNG que el usuario haya pintado a mano.
@@ -1192,6 +1248,8 @@ def generate_textures():
         os.path.join(TEX_BLOCK, "linea_sal.png"): make_linea_sal(),
         os.path.join(TEX_BLOCK, "portal_umbral.png"): make_portal_umbral(),
         os.path.join(TEX_ITEM, "campana_vigilia.png"): make_campana_vigilia(),
+        os.path.join(TEX_ITEM, "espejo_obsidiana.png"): make_espejo(),
+        os.path.join(TEX_ITEM, "incienso_calma.png"): make_incienso(),
     }
     for path, img in files.items():
         if keep_art and os.path.exists(path):

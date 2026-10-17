@@ -5,7 +5,7 @@
 > Forge 1.20.1) y `minecraft-world-generation`. Incluye **instrucciones de
 > implementación** para corregir lo encontrado en una sesión posterior.
 >
-> **Estado: corregido (sesión 2026-10-16).** Los **Bugs 1 y 2** ya estaban
+> **Estado: cerrado (sesiones 2026-10-16).** Los **Bugs 1 y 2** ya estaban
 > resueltos (las 3 lang coinciden y usan `block.elsilente.trofeo_umbral`). Se
 > completaron el **Punto 4** (limpieza de estado en `DreamHandler` y
 > `TheftHandler`; `AmbushHandler`/`PresenceHandler` ya la tenían), el **Punto 5**
@@ -13,8 +13,27 @@
 > (sal persistente vía `SaltBarrierData`/`SavedData` + reconstrucción del trofeo
 > en `ChunkEvent.Load`), además del pulido §4.1 (cadenas a lang) y §4.2 (fases del
 > Umbral persistidas) y §4.6 (tags `swords`/`mineable`).
-> **Pendiente por decisión de diseño:** §4.3 (pesos de spawn) y §4.5 (números
-> mágicos en config): afectan al balance/frecuencia del terror.
+>
+> **Cierre de la revisión (segunda sesión del 2026-10-16):**
+> - **§4.3** (pesos de spawn) y **§4.5** (números mágicos) ya aplicados:
+>   `el_silente` 40 → 25, `sombra_debil` 80 → 50, y radios/ticks expuestos en
+>   `ElSilenteConfig` (`defenses.*`, `general.stareTicksToVanish`).
+> - **Punto 5, criterio de aceptación cumplido del todo**: `network/` ya no
+>   importa `com.elsilente.client.*` (nuevo `network/ClientPacketBridge`; el
+>   cliente instala su implementación en `ClientSetup.onClientSetup`).
+> - **§4.4**: `ReinoHandler.safeArrival` carga solo el chunk de destino en vez
+>   de pre-generar el 3×3.
+> - **§4.7**: el `TheftHandler` admite varios Cofres del Silente pendientes
+>   (Noche de Cosecha roba dos), el Amuleto apunta al más cercano y solo se
+>   coloca el cofre sobre un hueco de aire con suelo firme (ni granja ni agua);
+>   verificado que no hay duplicado con `dropAllDeathLoot`. El cofre sin abrir
+>   se conserva a propósito (el botín sigue dentro); solo se pierde el rastro.
+> - **§5.2**: el Símbolo del Alba es irrompible (solo cargas).
+>   **§5.3**: medidor sutil de presencia en el HUD. **§5.5**: pesadilla
+>   configurable (`general.nightmareEnabled` / `nightmareHealthFraction`).
+> - **Fuera de alcance por decisión de diseño:** §4.8 (extraer las metas de
+>   `ElSilenteEntity` a `goal/`), §4.9 (datagen) y §5.4/§5.6 (curva del Corazón
+>   y mecánicas extra del Umbral).
 
 ---
 
@@ -286,58 +305,61 @@ y referenciarla desde ambos lados. Quitar el import de `client.*` en `DreamHandl
 ## 6. Plan de implementación (para la próxima sesión)
 
 ### Fase 0 — Preparación
-- [ ] Confirmar entorno: `java` por defecto es 26 y **rompe Gradle 8.1.1**; usar JDK 17.
+- [x] Confirmar entorno: `java` por defecto es 26 y **rompe Gradle 8.1.1**; usar JDK 17.
       En PowerShell:
       `$env:JAVA_HOME="C:\Users\Usuario\.gradle\jdks\eclipse_adoptium-17-amd64-windows\jdk-17.0.20.1+1"`
-- [ ] Build de referencia: `.\gradlew build` → `build/libs/elsilente-<version>.jar`.
-- [ ] Convenciones: comentarios/logs/docs en **español**, acentos como **escapes
+- [x] Build de referencia: `.\gradlew build` → `build/libs/elsilente-<version>.jar`.
+- [x] Convenciones: comentarios/logs/docs en **español**, acentos como **escapes
       unicode** (`\u00c9l`), JSON de datos en **LF**, commits en **español** sin
       Conventional Commits, sobre `main`.
 
 ### Fase 1 — Idioma (riesgo cero, 15 min)
-- [ ] Bug 1: renombrar `item.elsilente.trofeo_umbral` → `block.elsilente.trofeo_umbral`
+- [x] Bug 1: renombrar `item.elsilente.trofeo_umbral` → `block.elsilente.trofeo_umbral`
       en las 3 lang.
-- [ ] Bug 2: añadir las 10 claves que faltan a `es_ve.json`.
-- [ ] Verificar con el script de PowerShell de la sección 2 (los 3 deben salir
+- [x] Bug 2: añadir las 10 claves que faltan a `es_ve.json`.
+- [x] Verificar con el script de PowerShell de la sección 2 (los 3 deben salir
       `(completo)` y con el mismo recuento).
-- [ ] `.\gradlew build` y, opcional, `runClient` para ver el nombre del trofeo.
+- [x] `.\gradlew build` y, opcional, `runClient` para ver el nombre del trofeo.
 
 ### Fase 2 — Limpieza de estado estático (Punto 4)
-- [ ] Añadir `onLogout` + `onServerStopping` a `AmbushHandler`, `PresenceHandler`,
+- [x] Añadir `onLogout` + `onServerStopping` a `AmbushHandler`, `PresenceHandler`,
       `DreamHandler`, `TheftHandler`.
-- [ ] Encapsular `ElSilenteEntity.PENDING_SPAWNS`.
-- [ ] (Opcional) `SavedData` para presencia y spawns pendientes.
-- [ ] Criterio: no quedan UUIDs tras logout; mapas vacíos al parar el servidor.
+- [x] Encapsular `ElSilenteEntity.PENDING_SPAWNS`.
+- [x] (Opcional) `SavedData` para presencia y spawns pendientes.
+- [x] Criterio: no quedan UUIDs tras logout; mapas vacíos al parar el servidor.
 
 ### Fase 3 — Constante común (Punto 5)
-- [ ] Mover `DEFAULT_DURATION` a `NightmareFlashPacket` (o `ModConstants`) y usarla
+- [x] Mover `DEFAULT_DURATION` a `NightmareFlashPacket` (o `ModConstants`) y usarla
       desde servidor y cliente; quitar el import de `client.*` en `DreamHandler`.
-- [ ] `grep` de seguridad: ningún archivo fuera de `client/` debe importar
+- [x] `grep` de seguridad: ningún archivo fuera de `client/` debe importar
       `com.elsilente.client.*`.
 
 ### Fase 4 — Persistencia de sal y trofeo (Bug 3, mayor impacto)
-- [ ] Elegir opción A (reconstrucción al cargar) u opción B (`SavedData`).
-- [ ] Implementar y probar el criterio de aceptación del Bug 3.
-- [ ] Marcar `setDirty()` si se usa `SavedData`.
+- [x] Elegir opción A (reconstrucción al cargar) u opción B (`SavedData`).
+- [x] Implementar y probar el criterio de aceptación del Bug 3.
+- [x] Marcar `setDirty()` si se usa `SavedData`.
 
 ### Fase 5 — Pulido y jugabilidad (a demanda)
-- [ ] Pasar las 3 cadenas hardcodeadas a lang (sección 4.1).
-- [ ] Persistir fases de `UmbralEntity` (sección 4.2).
-- [ ] Ajustar pesos de spawn (sección 4.3).
-- [ ] Revisar `ReinoHandler.safeArrival` (sección 4.4).
-- [ ] Exponer constantes en config (sección 4.5).
-- [ ] Añadir `ModTags` (sección 4.6).
-- [ ] Verificar duplicación en `TheftHandler` (sección 4.7).
-- [ ] Decisiones de jugabilidad de la sección 5.
+- [x] Pasar las 3 cadenas hardcodeadas a lang (sección 4.1).
+- [x] Persistir fases de `UmbralEntity` (sección 4.2).
+- [x] Ajustar pesos de spawn (sección 4.3).
+- [x] Revisar `ReinoHandler.safeArrival` (sección 4.4).
+- [x] Exponer constantes en config (sección 4.5).
+- [x] Añadir tags de item/block (sección 4.6).
+- [x] Verificar duplicación en `TheftHandler` (sección 4.7).
+- [x] Decisiones de jugabilidad de la sección 5 (§5.2, §5.3 y §5.5 aplicadas;
+      §5.4 y §5.6 quedan como diseño futuro).
+- [ ] Extraer las metas de `ElSilenteEntity` a `goal/` (sección 4.8, refactor).
+- [ ] Migrar a datagen (sección 4.9).
 
 ### Fase 6 — Cierre
-- [ ] `.\gradlew build` limpio.
-- [ ] No romper la excepción GeckoLib: **no quitar**
+- [x] `.\gradlew build` limpio.
+- [x] No romper la excepción GeckoLib: **no quitar**
       `property 'mixin.env.disableRefMap', 'true'` de la run config `client` de
       `build.gradle`.
-- [ ] Commit(s) en español sobre `main`. Sugerencia:
-      `Corrige claves de idioma del trofeo y sincroniza es_ve`.
-- [ ] Actualizar `AGENTS.md` si se añaden nuevos archivos/patrones relevantes.
+- [ ] Commit(s) en español sobre `main` (pendiente: el árbol lleva además el
+      trabajo en curso de Espejo de Obsidiana / Incienso de calma).
+- [x] Actualizar `AGENTS.md` si se añaden nuevos archivos/patrones relevantes.
 
 ---
 

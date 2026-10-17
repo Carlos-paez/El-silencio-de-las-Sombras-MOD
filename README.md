@@ -87,7 +87,7 @@ Mod de terror y acción para **Minecraft Java 1.20.1** sobre **Minecraft Forge 4
 ### Símbolo del Alba (`elsilente:simbolo_alba`)
 - **Único arma** capaz de dañar a las Sombras Débiles (todo lo demás les resulta inútil). Daño **6**.
 - **Cargas de luz** (3 por defecto): golpe contra El Silente → +6 de daño (1 carga); clic derecho → **pulso de alba** que disipa Sombras a 12 b (1 carga); agachado + clic → recarga total con un Corazón Silente.
-- Suelta partículas de ceniza mientras está empuñado y se repara con obsidiana.
+- Suelta partículas de ceniza mientras está empuñado. **No se gasta**: no tiene durabilidad (es irrompible), su único recurso consumible son las cargas de luz.
 - 🛠️ Crafteo:
   ```
      -        Corazón (C)       -
@@ -107,11 +107,36 @@ Si El Silente mata al jugador:
 
 ## 🌫️ Presencia acumulativa (`PresenceHandler`)
 
-Un medidor invisible (0–100, sincronizado al cliente) mide cuánto te ha notado el mundo de las sombras:
+Un medidor (0–100, sincronizado al cliente) mide cuánto te ha notado el mundo de las sombras:
+
+- **Medidor sutil**: 10 marcas sobre la barra rápida que se encienden de gris azulado a púrpura y a rojo; aparecen a partir de 5 y laten por encima de 80 (`presence.presenceHud`).
 
 - **Sube** con emboscadas (+20), pesadillas al despertar (+20) y noches a oscuras (+2 cada 10 s).
 - **Baja** con la luz (−2 cada 10 s) y durmiendo sin incidentes (−10).
 - **Efectos**: niebla más espesa desde **30** (hasta +40 %), **alucinaciones** desde **40** (susurros y humo falsos detrás del jugador, solo visuales), vignette desde **60** y probabilidad de emboscada **+50 % al máximo**. Usar un Corazón Silente sube la presencia +25.
+
+---
+
+## 🌙 Noches especiales y nemesis (eventos de juego)
+
+Dos sistemas dan ritmo a la escalada del terror, ambos persistidos por jugador o por dimensión.
+
+### Eventos de noche (`NightEventsHandler`)
+Al caer la noche, una **noche especial** puede anunciarse con un mensaje sutil y un sonido:
+
+| Noche | Cuándo | Efecto |
+|---|---|---|
+| **Noche de Vigilia** | Luna llena (fase 0) | Emboscadas **×2** |
+| **Noche de Cosecha** | Cada `events.harvestNightPeriodDays` días (11) | Emboscadas **×3** y el robo se lleva **dos** objetos |
+
+La primera noche (día 0) queda tranquila. Se anuncia una vez por noche y por dimensión; desactivable con `events.nightEventsEnabled`.
+
+### Nemesis (`NemesisHandler`)
+El mundo **recuerda tu cara**: un medidor de **rencor** (0–100) por jugador, guardado en sus datos persistentes (sobrevive a reinicios).
+
+- **Sube**: morir a manos de El Silente **+15** · ser emboscado **+5** · despertar con pesadilla **+5**.
+- **Baja**: derrotar a un El Silente **−20** (a un **Silente Verdadero**, **−40**).
+- **Efecto**: el rencor suma hasta **+50 %** de probabilidad de emboscada; a partir de **75** El Silente aparece **marcado** (velocidad 0,38 e **insensible a la mirada**: ya no se disuelve si le miras). Aviso único al ser marcado.
 
 ---
 
@@ -126,12 +151,20 @@ Todo lo ajustable se genera con Forge en `config/elsilente-common.toml`:
 | `general.ambushCooldownTicks` | `12000` | Enfriamiento entre emboscadas. |
 | `general.theftEnabled` | `true` | Activa el robo de botín. |
 | `general.snuffLightsEnabled` | `true` | El Silente apaga las luces cercanas en STALK. |
+| `general.stareTicksToVanish` | `10` | Ticks de mirada sostenida que lo disuelven en STALK. |
+| `general.nightmareEnabled` | `true` | Pesadilla al despertar con una Sombra cerca. |
+| `general.nightmareHealthFraction` | `0.5` | Vida máxima a la que te deja la pesadilla (`0.9` = perfil suave). |
 | `spawns.maxShadowsPerPlayer` | `6` | Cupo de Sombras Débiles por jugador. |
 | `presence.presenceEnabled` | `true` | Sistema de presencia acumulativa. |
+| `presence.presenceHud` | `true` | Medidor de presencia sobre la barra rápida. |
 | `presence.openDoorsEnabled` | `true` | El Silente abre puertas de madera al acechar (§8). |
 | `defenses.saltEnabled` | `true` | Línea de sal activa (§7). |
+| `defenses.saltRadius` | `12` | Radio (bloques) de la Línea de sal. |
+| `defenses.saltCircleRadius` | `24` | Radio de la sal consagrada (Círculo de sal). |
 | `defenses.bellEnabled` | `true` | Campana de vigilia activa (§7). |
 | `defenses.symbolCharges` | `3` | Cargas de luz del Símbolo del Alba. |
+| `events.nightEventsEnabled` | `true` | Noches especiales (Vigilia y Cosecha). |
+| `events.harvestNightPeriodDays` | `11` | Cada cuántos días cae una Noche de Cosecha. |
 | `endgame.realmEnabled` | `true` | La muerte del Umbral abre la Grieta al Reino de las Sombras. |
 
 ---
@@ -164,6 +197,9 @@ Complemento del apagado de luces: si no hay línea de visión con el jugador y h
 ## 🛡️ Defensas activas con coste (§7)
 
 - **Línea de sal** (`elsilente:linea_sal`, 3 azúcares → 3): cojinete que bloquea el **spawn natural** de Sombras en un radio de **12 b** (±10 vertical). No detiene emboscadas y se consume con el tiempo/la lluvia.
+- **Círculo de sal**: clic derecho sobre una Línea de sal con un **Corazón Silente** la **consagra** → ese bloque protege **24 b** (`defenses.saltCircleRadius`) y queda guardado en disco.
+- **Espejo de Obsidiana** (`elsilente:espejo_obsidiana`, obsidiana en aspa + cristal): clic derecho → si El Silente está a ≤16 b, le devuelves su mirada y lo **destierra** (desaparece sin reaparición programada). 16 usos, 10 s de enfriamiento.
+- **Incienso de Calma** (`elsilente:incienso_calma`, sin forma: palo + pólvora + azúcar + polvo de piedra luminosa → 4): clic derecho → 30 s de aroma en los que El Silente **no inicia ni mantiene persecución** y las **emboscadas se suspenden** (también baja la presencia −15). Consumible.
 - **Campana de vigilia** (`elsilente:campana_vigilia`, campana + 2 arena de almas): clic derecho → cancela la **emboscada de esa noche**, pero atrae **1–2 Sombras Débiles** esa misma noche (enfriamiento 5 min). El bronce también llama.
 
 ---
@@ -232,6 +268,8 @@ Invocado con el ritual de medianoche (o `/summon elsilente:umbral`).
   /give @p elsilente:guadana_segador
   /give @p elsilente:lampara_penitente
   /give @p elsilente:trofeo_umbral
+  /give @p elsilente:espejo_obsidiana
+  /give @p elsilente:incienso_calma
   /give @p elsilente:el_silente_spawn_egg
   /give @p elsilente:sombra_debil_spawn_egg
   /give @p elsilente:umbral_spawn_egg

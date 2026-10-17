@@ -1,6 +1,7 @@
 package com.elsilente.event;
 
 import com.elsilente.ElSilenteMod;
+import com.elsilente.config.ElSilenteConfig;
 import com.elsilente.entity.SombraDebilEntity;
 import com.elsilente.network.ModNetwork;
 import com.elsilente.network.NightmareFlashPacket;
@@ -81,8 +82,15 @@ public class DreamHandler {
             return;
         }
 
-        // Mitad de la vida MAXIMA (no de la actual).
-        player.setHealth(player.getMaxHealth() / 2.0F);
+        // Fraccion de la vida MAXIMA (no de la actual), configurable (§5.5 de
+        // REVISION.md): los perfiles no-hardcore pueden subirla a 0.9 o apagar
+        // la pesadilla; el susto (mensaje, sonido y overlay) se mantiene.
+        float fraction = ElSilenteConfig.COMMON.nightmareEnabled.get()
+                ? (float) ElSilenteConfig.COMMON.nightmareHealthFraction.get().doubleValue()
+                : 1.0F;
+        if (fraction < 1.0F) {
+            player.setHealth(player.getMaxHealth() * fraction);
+        }
 
         if (player.level() instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.LARGE_SMOKE, player.getX(), player.getY() + 1.0D,

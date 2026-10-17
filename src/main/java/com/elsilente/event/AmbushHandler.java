@@ -85,6 +85,10 @@ public class AmbushHandler {
             if (player.isSpectator()) {
                 continue;
             }
+            // El incienso de calma suspende las emboscadas mientras dura.
+            if (IncenseHandler.isCalm(player)) {
+                continue;
+            }
             ServerLevel level = player.serverLevel();
             long now = level.getGameTime();
             long next = NEXT_CHECK.computeIfAbsent(player.getUUID(),

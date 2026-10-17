@@ -4,6 +4,7 @@ import com.elsilente.ElSilenteMod;
 import com.elsilente.block.TrofeoUmbralBlockEntity;
 import com.elsilente.config.ElSilenteConfig;
 import com.elsilente.event.AdvancementHandler;
+import com.elsilente.event.IncenseHandler;
 import com.elsilente.registry.ModEntities;
 import com.elsilente.registry.ModSounds;
 import net.minecraft.core.BlockPos;
@@ -278,6 +279,16 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
             return;
         }
 
+        // Aura del Incienso de calma: no inicia ni sostiene persecucion.
+        if (IncenseHandler.isCalm(nearest)) {
+            this.stareTicks = 0;
+            if (this.isAggro()) {
+                this.setAggro(false);
+                this.setTarget(null);
+            }
+            return;
+        }
+
         // Zona segura del Trofeo: no acecha dentro; sale andando primero.
         BlockPos trophy = nearbyTrophy();
         if (trophy != null) {
@@ -336,6 +347,12 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
             return;
         }
         if (this.level().getFluidState(this.blockPosition()).is(FluidTags.WATER)) {
+            vanish();
+            return;
+        }
+
+        // El Incienso de calma rompe la persecucion: se retira.
+        if (this.getTarget() instanceof Player calmTarget && IncenseHandler.isCalm(calmTarget)) {
             vanish();
             return;
         }
@@ -602,6 +619,25 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
                 AdvancementHandler.award(escaped, AdvancementHandler.SOBREVIVE, "escapaste");
             }
         }
+        this.discard();
+    }
+
+    /**
+     * Repelido por el Espejo de Obsidiana: le devuelve su propia mirada y lo
+     * destierra al instante, sin programar reaparicion (a diferencia de
+     * {@link #vanish()}).
+     */
+    public void repelByMirror() {
+        if (this.level() instanceof ServerLevel server) {
+            server.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 1.0D, this.getZ(),
+                    60, 0.5D, 1.0D, 0.5D, 0.03D);
+            server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, this.getX(), this.getY() + 1.2D, this.getZ(),
+                    30, 0.3D, 0.7D, 0.3D, 0.01D);
+            this.level().playSound(null, this.blockPosition(), ModSounds.VANISH.get(),
+                    SoundSource.HOSTILE, 1.3F, 1.4F);
+        }
+        this.setAggro(false);
+        this.setTarget(null);
         this.discard();
     }
 

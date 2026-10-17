@@ -14,6 +14,8 @@
   "item.elsilente.umbral_spawn_egg": "Huevo de El Umbral",
   "block.elsilente.linea_sal": "L\u00ednea de sal",
   "item.elsilente.campana_vigilia": "Campana de vigilia",
+  "item.elsilente.espejo_obsidiana": "Espejo de Obsidiana",
+  "item.elsilente.incienso_calma": "Incienso de Calma",
   "subtitles.elsilente.silente.nightmare": "Algo te observaba mientras dorm\u00edas",
   "subtitles.elsilente.silente.shadow_idle": "Una sombra susurra en la oscuridad",
   "subtitles.elsilente.silente.umbral_roar": "El Umbral ruge",
@@ -78,5 +80,14 @@
   "elsilente.message.theft.trail": "El Amuleto del Latido latir\u00e1 hacia lo robado.",
   "elsilente.message.nemesis.marked": "Sus ojos te han reconocido: ya no olvidar\u00e1 tu cara.",
   "elsilente.night.vigilia": "La luna est\u00e1 llena y el velo se adelgaza...",
-  "elsilente.night.cosecha": "Esta noche algo viene a cobrar lo que es suyo..."
+  "elsilente.night.cosecha": "Esta noche algo viene a cobrar lo que es suyo...",
+  "elsilente.tooltip.espejo": "Devuelve su mirada a El Silente cercano...",
+  "elsilente.tooltip.espejo.hint": "Clic derecho: lo destierra (16 bloques). Se agrieta con el uso.",
+  "elsilente.tooltip.incienso": "Aroma que calma al mundo de las sombras.",
+  "elsilente.tooltip.incienso.hint": "Clic derecho: 30 s sin que El Silente te persiga ni te embosque.",
+  "elsilente.message.mirror.empty": "El espejo no refleja nada...",
+  "elsilente.message.mirror.reflect": "Le devuelves su mirada: se destierra con un grito mudo.",
+  "elsilente.message.incense": "El aroma te envuelve; por un momento, el mundo deja de mirarte.",
+  "elsilente.message.saltcircle": "Consagras la sal: el c\u00edrculo protector se ensancha.",
+  "elsilente.message.saltcircle.already": "Esta sal ya est\u00e1 consagrada."
 }

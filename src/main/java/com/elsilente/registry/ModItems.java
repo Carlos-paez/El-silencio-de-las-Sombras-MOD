@@ -4,7 +4,9 @@ import com.elsilente.ElSilenteMod;
 import com.elsilente.item.AmuletItem;
 import com.elsilente.item.CampanaVigiliaItem;
 import com.elsilente.item.CorazonSilenteItem;
+import com.elsilente.item.EspejoObsidianaItem;
 import com.elsilente.item.GuadanaSegadorItem;
+import com.elsilente.item.IncensoCalmaItem;
 import com.elsilente.item.LamparaPenitenteItem;
 import com.elsilente.item.SimboloAlbaItem;
 import net.minecraft.world.item.BlockItem;
@@ -61,6 +63,16 @@ public class ModItems {
     /** Campana de vigilia: cancela la emboscada de la noche y atrae Sombras. */
     public static final RegistryObject<Item> CAMPANA_VIGILIA = ITEMS.register("campana_vigilia",
             () -> new CampanaVigiliaItem(new Item.Properties().stacksTo(1)));
+
+    // Defensas nuevas: espejo que refleja la mirada e incienso que calma.
+
+    /** Espejo de Obsidiana: destierra a El Silente cercano (16 b). */
+    public static final RegistryObject<Item> ESPEJO_OBSIDIANA = ITEMS.register("espejo_obsidiana",
+            () -> new EspejoObsidianaItem(new Item.Properties().durability(16)));
+
+    /** Incienso de calma: aura de 30 s que suspende la agresion y las emboscadas. */
+    public static final RegistryObject<Item> INCIENSO_CALMA = ITEMS.register("incienso_calma",
+            () -> new IncensoCalmaItem(new Item.Properties().stacksTo(16)));
 
     // Reino de las sombras (§13 de MEJORAS.md)
 

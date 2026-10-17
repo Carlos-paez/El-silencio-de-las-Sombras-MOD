@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " O ",
+    "OGO",
+    " O "
+  ],
+  "key": {
+    "O": { "item": "minecraft:obsidian" },
+    "G": { "item": "minecraft:glass" }
+  },
+  "result": {
+    "item": "elsilente:espejo_obsidiana",
+    "count": 1
+  }
+}
