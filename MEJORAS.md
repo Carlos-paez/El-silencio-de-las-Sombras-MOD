@@ -357,3 +357,32 @@ Mejoras de sensación de juego sin dependencias nuevas, verificadas con
       (servidor dedicado seguro).
 - [x] HUD de presencia + pesadilla configurable (`presence.presenceHud`,
       `general.nightmareEnabled`, `general.nightmareHealthFraction`).
+
+**§16 Explorar el reino de las sombras (pack de incentivos)**
+Objetivo: que cruzar la Grieta valga la pena más allá de farmear Corazones.
+
+- [x] **Ceniza Silente** (item): material exclusivo del reino. La sueltan los
+      Silentes Verdaderos (1–3) y los cofres de las ruinas. Sirve para
+      **consagrar** una Línea de sal, **reparar** el Espejo de Obsidiana en el
+      yunque y **atar** Pergaminos de retorno.
+- [x] **Brújula de Ceniza** (item): dentro del reino señala la Grieta de vuelta
+      (mensaje + rastro de partículas). Fuera del reino no marca nada.
+- [x] **Pergamino de Retorno** (item): vuelve de un uso al punto de entrada
+      (se consume). Pensado para no perderse tras adentrarse.
+- [x] **Monolito de Ceniza** y **Cripta de los Vigilantes**: dos ruinas de
+      worldgen propias del bioma `llanura_ceniza` (NBT 1.20.1 generado por
+      `scripts/generate_assets.py`, `structure_set` `reino_ruinas`), con cofres
+      de botín propio y el *diario de los Vigilantes* como lore.
+- [x] **Tormenta de ceniza** (`AshStormHandler`): evento del reino cuya
+      frecuencia y dureza **escalan con la distancia a la Grieta** (idea 4);
+      lejos de la salida puede despertar al jefe.
+- [x] **La mirada no basta** (idea 5): en su reino, el Silente Verdadero no se
+      disuelve por mirarlo; solo lo paran el acero, el espejo, la sal o la huida.
+- [x] **Rey Silente** (idea 7): jefe del reino reutilizando el Silente Verdadero
+      (200 HP, barra de jefe, persistente). Ritual de invocación:
+      obsidiana llorona + Corazón Silente.
+- [x] **Corazón Verdadero** (idea 9): trofeo del jefe; al consumirlo cura del
+      todo y concede visión nocturna, resistencia y regeneración duraderas.
+- [x] **Advancement** `rey_silente` (idea 10), concedido por código.
+- [x] Config nueva en `endgame`: `realmAshStorm`, `realmAshStormPeriodTicks`,
+      `realmPressureRadius`.

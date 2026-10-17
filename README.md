@@ -95,6 +95,12 @@ Mod de terror y acción para **Minecraft Java 1.20.1** sobre **Minecraft Forge 4
      -         Palo (S)         -
   ```
 
+### Items del reino (exploración, §16)
+- **Ceniza Silente** (`elsilente:ceniza_silente`): material exclusivo del reino (drop 1–3 de los Silentes Verdaderos y de los cofres de las ruinas). Consagra Línea de sal, repara el Espejo en el yunque y ata Pergaminos.
+- **Brújula de Ceniza** (`elsilente:brujula_ceniza`, 8 ceniza + brújula): dentro del reino señala la **Grieta de vuelta**; fuera, nada.
+- **Pergamino de Retorno** (`elsilente:pergamino_retorno`, papel + ceniza + perla de ender, sin forma): vuelve de un uso al punto de entrada (se consume).
+- **Corazón Verdadero** (`elsilente:corazon_verdadero`): trofeo del **Rey Silente**. Al consumirlo cura del todo y da visión nocturna (10 min), resistencia (3 min) y regeneración.
+
 ## 💀 Mecánica de Robo (`TheftHandler`)
 
 Si El Silente mata al jugador:
@@ -166,6 +172,9 @@ Todo lo ajustable se genera con Forge en `config/elsilente-common.toml`:
 | `events.nightEventsEnabled` | `true` | Noches especiales (Vigilia y Cosecha). |
 | `events.harvestNightPeriodDays` | `11` | Cada cuántos días cae una Noche de Cosecha. |
 | `endgame.realmEnabled` | `true` | La muerte del Umbral abre la Grieta al Reino de las Sombras. |
+| `endgame.realmAshStorm` | `true` | Tormentas de ceniza en el reino (escalan con la distancia a la Grieta). |
+| `endgame.realmAshStormPeriodTicks` | `3600` | Periodo base entre tormentas, en ticks. |
+| `endgame.realmPressureRadius` | `256` | Distancia (bloques) a la Grieta donde la ceniza aprieta de verdad. |
 
 ---
 
@@ -177,8 +186,13 @@ La derrota del Umbral ya no agota el contenido: su muerte abre una **Grieta del 
 - **Al llegar** se coloca una Grieta de vuelta a tu lado; ambos sentidos se usan pisándolos (con 10 s de enfriamiento para evitar rebotes).
 - **Fuente de Corazones Silente**: el reino es su hogar. Los **Silentes Verdaderos** (`elsilente:silente_verdadero`) solo nacen ahí: la versión «verdadera» del jefe (120 HP, 14 de daño, 0,36 de velocidad) que suelta **2 Corazones Silente** garantizados.
 - También acechan **El Silente** y **Sombras Débiles** en la oscuridad del reino.
-- **Advancements**: *«Cruzaste el Umbral»* y *«Le arrancaste su Corazón»*.
-- Se puede desactivar con `endgame.realmEnabled=false`.
+- **La mirada no basta**: el Silente Verdadero es inmune a la disolución por mirada (`stareTicksToVanish`); en su reino solo valen el acero, el Espejo, la sal o la huida.
+- **Tormenta de ceniza** (`AshStormHandler`): evento por jugador cuya frecuencia y dureza escalan con la **distancia a la Grieta de vuelta** (`endgame.realmPressureRadius`). Ciega un momento con oscuridad y lanza Silentes Verdaderos; muy lejos puede invocar al **Rey Silente**.
+- **Ruinas del reino**: `Monolito de Ceniza` (`monolito_ceniza`) y `Cripta de los Vigilantes` (`cripta_vigilantes`), dos `jigsaw` de worldgen solo en `llanura_ceniza` (structure_set `reino_ruinas`), con **cofres de botín** propio y el *diario de los Vigilantes* (libro) como lore.
+- **Rey Silente** (jefe): `ElSilenteEntity.setBoss(true)` reutiliza el Silente Verdadero (200 HP, barra de jefe, persistente). Se invoca con **obsidiana llorona + Corazón Silente** en el reino (`ReySilenteHandler`). Suelta el **Corazón Verdadero**.
+- **Exploración**: `Brújula de Ceniza` (señala la vuelta), `Pergamino de Retorno` (vuelve al punto de entrada) y `Ceniza Silente` (consagra sal, repara el Espejo, ata pergaminos).
+- **Advancements**: *«Cruzaste el Umbral»*, *«Le arrancaste su Corazón»* y *«El Rey Silente»*.
+- Se puede desactivar con `endgame.realmEnabled=false`; las tormentas con `endgame.realmAshStorm=false`.
 
 ---
 

@@ -106,6 +106,17 @@ logras arrancarle al silencio.
   Overworld.
 - Una grieta de vuelta aparece a tu lado al llegar; ambos sentidos se usan
   pisándolos (10 s de enfriamiento).
+- **La mirada ya no basta**: en su reino, el Silente Verdadero **no se disuelve
+  por mirarlo**. Solo lo paran el acero, el Espejo de Obsidiana, la sal o la
+  huida.
+- **Tormenta de ceniza**: cuanto más te alejas de la Grieta, más seguido se
+  levanta la ceniza (te ciega un momento y aparecen Silentes Verdaderos a
+  cazar). Muy lejos, la tormenta puede despertar al **Rey Silente**.
+- **Ruinas del reino**: busca el **Monolito de Ceniza** y la **Cripta de los
+  Vigilantes**; guardan **Ceniza Silente** y botín de defensa. En la Cripta hay
+  un **diario** que explica cómo sobrevivir.
+- Llévate una **Brújula de Ceniza** (señala la salida) y algún **Pergamino de
+  Retorno** (vuelve de golpe al punto de entrada).
 
 ---
 
@@ -121,10 +132,13 @@ logras arrancarle al silencio.
 | **Campana de vigilia** | Campana + 2 Arena de almas (sin forma) | 1 |
 | **Espejo de Obsidiana** | Obsidiana en aspa + Cristal (centro) | 1 |
 | **Incienso de Calma** | Palo + Pólvora + Azúcar + Polvo de piedra luminosa (sin forma) | 4 |
+| **Pergamino de Retorno** | Papel + Ceniza Silente + Perla de ender (sin forma) | 1 |
+| **Brújula de Ceniza** | 8 Ceniza Silente alrededor de una Brújula | 1 |
 
 > La **Lámpara del Penitente** no tiene receta: se obtiene en creativo (y en
 > el futuro, en ruinas/cofres). La **Guadaña**, el **Trofeo** y la **Grieta**
-> solo caen de El Umbral / se abren en el ritual.
+> solo caen de El Umbral / se abren en el ritual. La **Brújula de Ceniza** y la
+> **Ceniza Silente** se obtienen en el reino.
 
 ### Corazón Silente (`elsilente:corazon_silente`)
 - **Origen**: drop garantizado de **El Silente**; **2 garantizados** del
@@ -201,6 +215,25 @@ logras arrancarle al silencio.
 - Portal al Reino de las Sombras. No se craftea: la abre la muerte del Umbral
   (y se obtiene en creativo). Sin colisión: se cruza pisándola.
 
+### Ceniza Silente (`elsilente:ceniza_silente`)
+- **Material del reino**: la sueltan los **Silentes Verdaderos** (1–3) y los
+  cofres de las ruinas del reino.
+- Sirve para: **consagrar** una Línea de sal (círculo ampliado), **reparar** el
+  Espejo de Obsidiana en el yunque y **atar** Pergaminos de retorno.
+
+### Brújula de Ceniza (`elsilente:brujula_ceniza`)
+- **Uso**: dentro del reino señala la **Grieta de vuelta** (mensaje con rumbo y
+  distancia + rastro de partículas). Fuera del reino no marca nada.
+
+### Pergamino de Retorno (`elsilente:pergamino_retorno`)
+- **Uso** (en el reino): vuelve de inmediato al **punto de entrada**. Se consume.
+  La red de seguridad de quien se adentra en la ceniza.
+
+### Corazón Verdadero (`elsilente:corazon_verdadero`) — trofeo del Rey Silente
+- **Uso activo**: se consume para **curarte del todo** y ganar **visión
+  nocturna (10 min)**, **resistencia (3 min)** y **regeneración**.
+- Solo lo suelta el **Rey Silente**.
+
 ---
 
 ## 👹 Entidades
@@ -209,7 +242,8 @@ logras arrancarle al silencio.
 |---|---|---|---|---|
 | **Sombra Débil** | 20 HP | 0,22 | 2 (1 corazón)/3 s | Neutral; ataca a < 8 b. Invulnerable a todo salvo el Símbolo. Se disipa con luz ≥ 8. Al acumular 10 HP de daño **evoluciona en El Silente**. Sueño: duerme a ≤ 8 b y despiertas con la mitad de vida. |
 | **El Silente** | 80 HP | 0,34 | 10 | STALK (ojos blancos): inmóvil, apaga luces, abre puertas, vigila tu cama, se disuelve con mirada/luz/agua. CHASE (ojos rojos): grita y caza sin retroceso. Geckolib: flota, camina encorvado y zarpa. |
-| **Silente Verdadero** | 120 HP | 0,36 | 14 | Solo nace en el **Reino de las Sombras**. Suelta **2 Corazones Silente**. |
+| **Silente Verdadero** | 120 HP | 0,36 | 14 | Solo nace en el **Reino de las Sombras**. Suelta **2 Corazones Silente**. En su reino la **mirada no lo disuelve**; aparece también con las **tormentas de ceniza**. |
+| **Rey Silente** | 200 HP | 0,38 | 18 | **Jefe del reino** (barra de jefe). Se invoca con **obsidiana llorona + Corazón Silente** o surge, rara vez, de la tormenta lejos de la salida. Suelta el **Corazón Verdadero**. |
 | **El Umbral** | 300 HP | 0,30 → 0,38 (rage) | 12 (+slam 6 en área) | Jefe invocable. Fase 1: invoca Sombras. Fase 2 (≤50 %): invoca El Silente, +10 % de daño, slam telegrado. Rage (<25 %): rugido y slam cada 5 s. Nunca se desvanece. |
 
 ---
@@ -264,6 +298,7 @@ logras arrancarle al silencio.
 | Derrota al Umbral | Matar al jefe |
 | Cruzaste el Umbral | Entrar al Reino de las Sombras |
 | Le arrancaste su Corazón | Derrotar a un Silente Verdadero en su reino |
+| El Rey Silente | Derrotar al jefe del reino |
 
 ---
 
@@ -291,6 +326,9 @@ logras arrancarle al silencio.
 | `events.nightEventsEnabled` | `true` | Noches especiales (Vigilia y Cosecha) |
 | `events.harvestNightPeriodDays` | `11` | Cada cuántos días cae una Noche de Cosecha |
 | `endgame.realmEnabled` | `true` | La muerte del Umbral abre la Grieta |
+| `endgame.realmAshStorm` | `true` | Tormentas de ceniza en el reino |
+| `endgame.realmAshStormPeriodTicks` | `3600` | Periodo base entre tormentas (ticks) |
+| `endgame.realmPressureRadius` | `256` | Distancia a la Grieta donde la ceniza aprieta |
 
 ---
 
