@@ -114,11 +114,15 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
         return PENDING_SPAWNS.iterator();
     }
 
-    /** Mirada directa que lo disuelve en fase STALK: 0,5 s (antes 3 s). */
-    private static final int STARE_TICKS_TO_VANISH = 10;
+    /** Mirada sostenida (ticks) que lo disuelve en STALK; configurable. */
+    private static int stareTicksToVanish() {
+        return ElSilenteConfig.COMMON.stareTicksToVanish.get();
+    }
 
-    /** Radio de la ZONA SEGURA del Trofeo del Umbral: no entra en ella (§14). */
-    static final double TROPHY_ZONE = 12.0D;
+    /** Radio de la ZONA SEGURA del Trofeo del Umbral; configurable (§14). */
+    private static double trophyZone() {
+        return ElSilenteConfig.COMMON.trophyZoneRadius.get();
+    }
 
     private int stareTicks;
     private int snuffSearchTimer = 40;
@@ -275,7 +279,7 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
         if (stared) {
             this.stareTicks++;
             // Esquivo: se disuelve al poco de mirarle de frente (solo en STALK).
-            if (this.stareTicks >= STARE_TICKS_TO_VANISH) {
+            if (this.stareTicks >= stareTicksToVanish()) {
                 vanish();
                 return;
             }
@@ -341,12 +345,12 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
 
     /** Trofeo vivo dentro de la zona segura de su posicion, o null. */
     BlockPos nearbyTrophy() {
-        return TrofeoUmbralBlockEntity.findNearby(this.level(), this.blockPosition(), TROPHY_ZONE);
+        return TrofeoUmbralBlockEntity.findNearby(this.level(), this.blockPosition(), trophyZone());
     }
 
     /** Trofeo vivo dentro de la zona segura de {@code from}, o null. */
     BlockPos nearbyTrophy(BlockPos from) {
-        return TrofeoUmbralBlockEntity.findNearby(this.level(), from, TROPHY_ZONE);
+        return TrofeoUmbralBlockEntity.findNearby(this.level(), from, trophyZone());
     }
 
     /**
@@ -359,7 +363,7 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
         if (away.horizontalDistanceSqr() < 1.0E-4D) {
             away = new Vec3(1.0D, 0.0D, 0.0D);
         }
-        Vec3 destPos = Vec3.atCenterOf(trophy).add(away.normalize().scale(TROPHY_ZONE + 3.0D));
+        Vec3 destPos = Vec3.atCenterOf(trophy).add(away.normalize().scale(trophyZone() + 3.0D));
         BlockPos dest = BlockPos.containing(destPos);
         if (--this.trophyRetreatTimer > 0) {
             return;
@@ -367,7 +371,7 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
         this.trophyRetreatTimer = 10;
 
         double distSqr = this.distanceToSqr(trophy.getX() + 0.5D, trophy.getY(), trophy.getZ() + 0.5D);
-        double inner = TROPHY_ZONE - 4.0D;
+        double inner = trophyZone() - 4.0D;
         if (distSqr < inner * inner) {
             AABB destination = this.getBoundingBox().move(dest.getX() + 0.5D - this.getX(),
                     dest.getY() - this.getY(), dest.getZ() + 0.5D - this.getZ());
@@ -419,7 +423,7 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
             return;
         }
         // Nunca se materializa dentro de la zona segura del Trofeo.
-        if (TrofeoUmbralBlockEntity.findNearby(this.level(), dest, TROPHY_ZONE) != null) {
+        if (TrofeoUmbralBlockEntity.findNearby(this.level(), dest, trophyZone()) != null) {
             return;
         }
         AABB destination = this.getBoundingBox().move(dest.getX() + 0.5D - this.getX(),
@@ -605,7 +609,7 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
             return false;
         }
         // Zona segura del Trofeo: nunca nace dentro (§14).
-        if (TrofeoUmbralBlockEntity.findNearby(level.getLevel(), pos, TROPHY_ZONE) != null) {
+        if (TrofeoUmbralBlockEntity.findNearby(level.getLevel(), pos, trophyZone()) != null) {
             return false;
         }
         if (level.canSeeSky(pos) && level.getLevel().isDay()) {

@@ -34,7 +34,6 @@ import java.util.Set;
 @Mod.EventBusSubscriber(modid = ElSilenteMod.MODID)
 public class TrofeoUmbralBlockEntity extends BlockEntity {
 
-    private static final int RADIO = 20;
     private static final int PERIODO = 20;
 
     /** Posiciones de trofeo por dimension (zona segura de El Silente). */
@@ -144,8 +143,9 @@ public class TrofeoUmbralBlockEntity extends BlockEntity {
                     pos.getZ() + 0.5D, 2, 0.2D, 0.2D, 0.2D, 0.01D);
 
             // Ninguna Sombra Debil puede vivir cerca del trofeo.
+            int radius = com.elsilente.config.ElSilenteConfig.COMMON.trophyRepelRadius.get();
             for (SombraDebilEntity sombra : server.getEntitiesOfClass(SombraDebilEntity.class,
-                    new net.minecraft.world.phys.AABB(pos).inflate(RADIO))) {
+                    new net.minecraft.world.phys.AABB(pos).inflate(radius))) {
                 sombra.dissipate();
             }
         }

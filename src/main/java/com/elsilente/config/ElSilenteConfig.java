@@ -35,6 +35,9 @@ public final class ElSilenteConfig {
         // --- Antorchas: El Silente apaga las luces cercanas en STALK ---
         public final ForgeConfigSpec.BooleanValue snuffLightsEnabled;
 
+        // --- Mirada sostenida que lo disuelve en STALK ---
+        public final ForgeConfigSpec.IntValue stareTicksToVanish;
+
         // --- Spawn natural ---
         public final ForgeConfigSpec.IntValue maxShadowsPerPlayer;
 
@@ -48,6 +51,9 @@ public final class ElSilenteConfig {
         public final ForgeConfigSpec.BooleanValue saltEnabled;
         public final ForgeConfigSpec.BooleanValue bellEnabled;
         public final ForgeConfigSpec.IntValue symbolCharges;
+        public final ForgeConfigSpec.IntValue saltRadius;
+        public final ForgeConfigSpec.IntValue trophyZoneRadius;
+        public final ForgeConfigSpec.IntValue trophyRepelRadius;
 
         // --- Reino de las sombras (§13) ---
         public final ForgeConfigSpec.BooleanValue realmEnabled;
@@ -72,6 +78,10 @@ public final class ElSilenteConfig {
             snuffLightsEnabled = builder
                     .comment("En fase STALK, El Silente apaga las antorchas/lanternas/candelas cercanas.")
                     .define("snuffLightsEnabled", true);
+
+            stareTicksToVanish = builder
+                    .comment("Ticks de mirada sostenida que disuelven a El Silente en STALK (20 ticks = 1 s).")
+                    .defineInRange("stareTicksToVanish", 10, 2, 200);
 
             builder.pop();
             builder.push("spawns");
@@ -103,6 +113,15 @@ public final class ElSilenteConfig {
             symbolCharges = builder
                     .comment("Cargas de luz del Simbolo del Alba (recarga con un Corazon Silente).")
                     .defineInRange("symbolCharges", 3, 1, 9);
+            saltRadius = builder
+                    .comment("Radio (bloques) en que una Linea de sal bloquea el spawn natural de Sombras.")
+                    .defineInRange("saltRadius", 12, 4, 32);
+            trophyZoneRadius = builder
+                    .comment("Radio (bloques) de la zona segura del Trofeo del Umbral contra El Silente.")
+                    .defineInRange("trophyZoneRadius", 12, 4, 32);
+            trophyRepelRadius = builder
+                    .comment("Radio (bloques) en que el Trofeo del Umbral disipa Sombras Debiles.")
+                    .defineInRange("trophyRepelRadius", 20, 8, 48);
 
             builder.pop();
             builder.push("endgame");

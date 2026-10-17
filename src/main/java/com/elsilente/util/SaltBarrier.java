@@ -21,8 +21,6 @@ import java.util.Iterator;
  */
 public final class SaltBarrier {
 
-    /** Radio de proteccion (bloques) de cada Linea de sal. */
-    public static final double RADIUS = 12.0D;
     /** Desvio vertical maximo: la sal protege su planta y una mas arriba/abajo. */
     private static final double VERTICAL = 10.0D;
 
@@ -61,7 +59,8 @@ public final class SaltBarrier {
         if (data == null || data.positions().isEmpty()) {
             return false;
         }
-        double r2 = RADIUS * RADIUS;
+        double r2 = ElSilenteConfig.COMMON.saltRadius.get();
+        r2 *= r2;
         double px = pos.getX() + 0.5D;
         double py = pos.getY() + 0.5D;
         double pz = pos.getZ() + 0.5D;
