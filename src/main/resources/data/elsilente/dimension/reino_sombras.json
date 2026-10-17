@@ -4,8 +4,45 @@
     "type": "minecraft:noise",
     "settings": "minecraft:overworld",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "elsilente:llanura_ceniza"
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        {
+          "biome": "elsilente:llanura_ceniza",
+          "parameters": {
+            "temperature": 0.0,
+            "humidity": 0.0,
+            "continentalness": -0.1,
+            "erosion": -0.2,
+            "weirdness": 0.0,
+            "depth": 0.0,
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "elsilente:barrancos_ceniza",
+          "parameters": {
+            "temperature": -0.1,
+            "humidity": 0.1,
+            "continentalness": 0.1,
+            "erosion": 0.4,
+            "weirdness": 0.3,
+            "depth": 0.1,
+            "offset": 0.05
+          }
+        },
+        {
+          "biome": "elsilente:abismo_ceniza",
+          "parameters": {
+            "temperature": -0.2,
+            "humidity": 0.2,
+            "continentalness": 0.5,
+            "erosion": 0.7,
+            "weirdness": 0.6,
+            "depth": 0.5,
+            "offset": 0.1
+          }
+        }
+      ]
     }
   }
 }
