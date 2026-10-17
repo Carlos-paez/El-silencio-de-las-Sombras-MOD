@@ -2,11 +2,17 @@
   "placement": {
     "type": "minecraft:random_spread",
     "salt": 20241017,
-    "separation": 8,
-    "spacing": 26
+    "separation": 6,
+    "spacing": 18
   },
   "structures": [
-    { "structure": "elsilente:cripta_vigilantes", "weight": 1 },
-    { "structure": "elsilente:monolito_ceniza", "weight": 2 }
+    {
+      "structure": "elsilente:cripta_vigilantes",
+      "weight": 1
+    },
+    {
+      "structure": "elsilente:monolito_ceniza",
+      "weight": 2
+    }
   ]
 }
