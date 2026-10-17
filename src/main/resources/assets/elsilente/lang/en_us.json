@@ -104,5 +104,15 @@
   "elsilente.message.compass.here": "The way back is right here.",
   "elsilente.message.scroll.elsewhere": "The scroll only burns in the Shadow Realm.",
   "elsilente.message.scroll.failed": "The words come apart: there is no return.",
-  "elsilente.message.scroll.used": "The scroll burns away and the ash pulls you back."
+  "elsilente.message.scroll.used": "The scroll burns away and the ash pulls you back.",
+  "item.elsilente.corazon_verdadero": "True Heart",
+  "elsilente.tooltip.corazon_verdadero": "The heart of the Silent King, beating in gold.",
+  "elsilente.tooltip.corazon_verdadero.hint": "Consume: full heal and lasting vigor (sight, resistance, regeneration).",
+  "elsilente.message.corazon_verdadero.used": "The true heart burns in your chest: the ash no longer blinds you.",
+  "elsilente.boss.rey": "The Silent King",
+  "elsilente.message.boss.summoned": "The obsidian weeps: the Silent King awakens.",
+  "elsilente.message.boss.already": "His king already watches over this ash.",
+  "elsilente.message.ashstorm": "The ash rises... something comes through the storm.",
+  "advancements.elsilente.rey_silente.title": "The Silent King",
+  "advancements.elsilente.rey_silente.description": "Defeat the Silent King, lord of the Shadow Realm."
 }

@@ -104,5 +104,15 @@
   "elsilente.message.compass.here": "El retorno est\u00e1 aqu\u00ed mismo.",
   "elsilente.message.scroll.elsewhere": "El pergamino solo arde en el Reino de las Sombras.",
   "elsilente.message.scroll.failed": "Las palabras se deshacen: no hay retorno.",
-  "elsilente.message.scroll.used": "El pergamino se consume y la ceniza te devuelve."
+  "elsilente.message.scroll.used": "El pergamino se consume y la ceniza te devuelve.",
+  "item.elsilente.corazon_verdadero": "Corazon Verdadero",
+  "elsilente.tooltip.corazon_verdadero": "El corazon del Rey Silente, palpitando en oro.",
+  "elsilente.tooltip.corazon_verdadero.hint": "Consumir: curacion plena y vigor duradero (vision, resistencia, regeneracion).",
+  "elsilente.message.corazon_verdadero.used": "El corazon verdadero arde en tu pecho: la ceniza ya no te ciega.",
+  "elsilente.boss.rey": "El Rey Silente",
+  "elsilente.message.boss.summoned": "La obsidiana llora: el Rey Silente despierta.",
+  "elsilente.message.boss.already": "Su rey ya vela por esta ceniza.",
+  "elsilente.message.ashstorm": "La ceniza se levanta... algo se acerca entre la tormenta.",
+  "advancements.elsilente.rey_silente.title": "El Rey Silente",
+  "advancements.elsilente.rey_silente.description": "Derrota al Rey Silente, se\u00f1or del reino de las sombras."
 }

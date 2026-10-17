@@ -22,6 +22,7 @@ public final class AdvancementHandler {
     public static final String RECUPERA_BOTIN = "recupera_botin";
     public static final String INVOCA_UMBRAL = "invoca_umbral";
     public static final String SOBREVIVE = "sobrevive_emboscada";
+    public static final String REY_SILENTE = "rey_silente";
 
     private AdvancementHandler() {
     }

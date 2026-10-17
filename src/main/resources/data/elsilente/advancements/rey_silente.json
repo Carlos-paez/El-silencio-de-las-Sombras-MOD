@@ -1,0 +1,17 @@
+{
+  "parent": "elsilente:corazon_verdadero",
+  "display": {
+    "icon": { "item": "elsilente:corazon_verdadero" },
+    "title": { "translate": "advancements.elsilente.rey_silente.title" },
+    "description": { "translate": "advancements.elsilente.rey_silente.description" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "rey": { "trigger": "minecraft:impossible" }
+  },
+  "requirements": [ [ "rey" ] ],
+  "sends_telemetry_event": true
+}

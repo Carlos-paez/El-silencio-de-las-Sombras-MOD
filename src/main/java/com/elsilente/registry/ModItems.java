@@ -5,6 +5,7 @@ import com.elsilente.item.AmuletItem;
 import com.elsilente.item.CampanaVigiliaItem;
 import com.elsilente.item.CenizaCompassItem;
 import com.elsilente.item.CorazonSilenteItem;
+import com.elsilente.item.CorazonVerdaderoItem;
 import com.elsilente.item.EspejoObsidianaItem;
 import com.elsilente.item.GuadanaSegadorItem;
 import com.elsilente.item.IncensoCalmaItem;
@@ -100,6 +101,10 @@ public class ModItems {
     /** Pergamino de retorno: vuelve a la posicion de entrada desde el reino. */
     public static final RegistryObject<Item> PERGAMINO_RETORNO = ITEMS.register("pergamino_retorno",
             () -> new PergaminoRetornoItem(new Item.Properties().stacksTo(16)));
+
+    /** Corazon Verdadero: trofeo del Rey Silente; al consumirlo da vigor duradero. */
+    public static final RegistryObject<Item> CORAZON_VERDADERO = ITEMS.register("corazon_verdadero",
+            () -> new CorazonVerdaderoItem(new Item.Properties()));
 
     public static void register(IEventBus bus) {
         ITEMS.register(bus);

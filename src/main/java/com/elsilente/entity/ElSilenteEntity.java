@@ -6,20 +6,25 @@ import com.elsilente.config.ElSilenteConfig;
 import com.elsilente.event.AdvancementHandler;
 import com.elsilente.event.IncenseHandler;
 import com.elsilente.registry.ModEntities;
+import com.elsilente.registry.ModItems;
 import com.elsilente.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,6 +36,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.BedBlock;
@@ -91,6 +97,13 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
      * mirada del jugador. Se activa al emboscar a un jugador con rencor alto.
      */
     private boolean marked;
+
+    /**
+     * Rey Silente (§16): jefe del reino. Reutiliza este mob con estadisticas
+     * realzadas, barra de jefe y botin propio, para no duplicar modelo/animaciones.
+     */
+    private boolean boss;
+    private ServerBossEvent bossEvent;
 
     /**
      * Reaparecimientos diferidos de El Silente (tras un desvanecimiento o por el
@@ -233,11 +246,80 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
         return this.getType() == ModEntities.SILENTE_VERDADERO.get();
     }
 
+    /** ¿Es el Rey Silente (jefe del reino)? */
+    public boolean isBoss() {
+        return this.boss;
+    }
+
+    /**
+     * Convierte a este mob en el Rey Silente: sube atributos al maximo, fija el
+     * nombre y crea la barra de jefe. Es idempotente y se reaplica al cargar.
+     */
+    public void setBoss(boolean boss) {
+        this.boss = boss;
+        if (!boss) {
+            return;
+        }
+        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200.0D);
+        this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(18.0D);
+        this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.38D);
+        this.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(96.0D);
+        this.setHealth(this.getMaxHealth());
+        this.setPersistenceRequired();
+        this.setCustomName(Component.translatable("elsilente.boss.rey"));
+        this.setCustomNameVisible(true);
+        if (!this.level().isClientSide && this.bossEvent == null) {
+            this.bossEvent = new ServerBossEvent(this.getDisplayName(),
+                    BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
+            this.bossEvent.setDarkenScreen(true);
+        }
+    }
+
+    @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        if (this.bossEvent != null) {
+            this.bossEvent.addPlayer(player);
+        }
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        if (this.bossEvent != null) {
+            this.bossEvent.removePlayer(player);
+        }
+    }
+
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        if (this.bossEvent != null) {
+            this.bossEvent.removeAllPlayers();
+            this.bossEvent = null;
+        }
+        super.remove(reason);
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
+        super.dropCustomDeathLoot(source, looting, recentlyHit);
+        if (!this.boss) {
+            return;
+        }
+        this.spawnAtLocation(new ItemStack(ModItems.CORAZON_VERDADERO.get()));
+        this.spawnAtLocation(new ItemStack(ModItems.CORAZON_SILENTE.get(), 2));
+        this.spawnAtLocation(new ItemStack(ModItems.CENIZA_SILENTE.get(), 4 + this.getRandom().nextInt(4)));
+        if (source.getEntity() instanceof ServerPlayer killer) {
+            AdvancementHandler.award(killer, AdvancementHandler.REY_SILENTE, "rey");
+        }
+    }
+
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Aggro", this.isAggro());
         tag.putBoolean("Marked", this.marked);
+        tag.putBoolean("Boss", this.boss);
     }
 
     @Override
@@ -246,6 +328,9 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
         this.setAggro(tag.getBoolean("Aggro"));
         if (tag.getBoolean("Marked")) {
             this.setMarked(true);
+        }
+        if (tag.getBoolean("Boss")) {
+            this.setBoss(true);
         }
     }
 
@@ -264,6 +349,9 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
         super.tick();
         if (this.level().isClientSide) {
             return;
+        }
+        if (this.bossEvent != null) {
+            this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
         }
         if (this.isAggro()) {
             chaseTick();
@@ -323,8 +411,10 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
         if (stared) {
             this.stareTicks++;
             // Esquivo: se disuelve al poco de mirarle de frente (solo en STALK).
-            // Marcado por el nemesis, sin embargo, sostiene la mirada.
-            if (!this.marked && this.stareTicks >= stareTicksToVanish()) {
+            // Marcado por el nemesis, sin embargo, sostiene la mirada. Y en su
+            // reino (Silente Verdadero) la mirada NO lo disuelve: alli solo
+            // valen el acero, el espejo, la sal o la huida.
+            if (!this.marked && !this.isRealmVariant() && this.stareTicks >= stareTicksToVanish()) {
                 vanish();
                 return;
             }

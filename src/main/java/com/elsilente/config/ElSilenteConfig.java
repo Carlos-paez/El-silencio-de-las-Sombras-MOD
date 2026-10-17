@@ -63,6 +63,9 @@ public final class ElSilenteConfig {
 
         // --- Reino de las sombras (§13) ---
         public final ForgeConfigSpec.BooleanValue realmEnabled;
+        public final ForgeConfigSpec.BooleanValue realmAshStorm;
+        public final ForgeConfigSpec.IntValue realmAshStormPeriodTicks;
+        public final ForgeConfigSpec.IntValue realmPressureRadius;
 
         // --- Eventos de noche (NightEventsHandler) ---
         public final ForgeConfigSpec.BooleanValue nightEventsEnabled;
@@ -164,6 +167,16 @@ public final class ElSilenteConfig {
             realmEnabled = builder
                     .comment("La derrota del Umbral abre la Grieta del Umbral al reino de las sombras (§13).")
                     .define("realmEnabled", true);
+            realmAshStorm = builder
+                    .comment("Tormentas de ceniza en el reino: cada cierto tiempo algo caza a quien se aleja.",
+                            "Las tormentas son mas frecuentes y duras cuanto mas lejos se esta de la Grieta de vuelta.")
+                    .define("realmAshStorm", true);
+            realmAshStormPeriodTicks = builder
+                    .comment("Periodo base entre tormentas de ceniza, en ticks, con el jugador pegado a la Grieta (20 ticks = 1 s).")
+                    .defineInRange("realmAshStormPeriodTicks", 3600, 600, 72000);
+            realmPressureRadius = builder
+                    .comment("Distancia (bloques) a la Grieta a partir de la cual la ceniza aprieta de verdad (mas tormentas y jefes).")
+                    .defineInRange("realmPressureRadius", 256, 32, 2048);
 
             builder.pop();
         }

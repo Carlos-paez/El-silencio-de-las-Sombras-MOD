@@ -1113,6 +1113,67 @@ def make_corazon():
     return _render_item(paint)
 
 
+def make_corazon_verdadero():
+    """Corazon Verdadero (64x64): el corazon del Rey Silente, ardiendo en oro.
+
+    Misma silueta que el Corazon Silente, pero con la carne vuelta ascuas:
+    gradiente de oro fundido, vetas de luz y un nucleo incandescente. Es un
+    trofeo unico, asi que el brillo debe leerse a un palmo de distancia.
+    """
+    def paint(x, y, img, size):
+        # Misma masa + vasos que el Corazon Silente (coherencia de silueta).
+        d = _heart_field(x, y, size, 0.42, 0.05)
+        aorta = _sd_polyline(x, y, [(-0.14, -0.26), (-0.19, -0.38), (-0.13, -0.47)], 0.045)
+        vena = _sd_polyline(x, y, [(0.09, -0.24), (0.15, -0.36), (0.10, -0.44)], 0.036)
+        d = np.minimum(d, np.minimum(aorta, vena))
+        cov, luz = _shade(d, size, bevel=0.10)
+
+        # Cuerpo: oro fundido arriba que se enfria a bronce abajo.
+        t = np.clip((y + 0.45) * 1.15, 0.0, 1.0)
+        col = (np.array((0.980, 0.760, 0.320), np.float32) -
+               np.array((0.430, 0.360, 0.220), np.float32) * t[..., None])
+        col = col * luz[..., None]
+
+        # Grano de metal fundido.
+        rng = np.random.default_rng(907)
+        noise = rng.random((size // 4, size // 4)).astype(np.float32)
+        noise = np.kron(noise, np.ones((4, 4), np.float32))[:size, :size]
+        col *= (0.95 + 0.10 * noise)[..., None]
+        _over(img, col, cov)
+
+        # Vetas de luz ramificadas (el corazon late).
+        veins = (([(-0.02, -0.08), (0.09, 0.00), (0.14, 0.12)], 0.013),
+                 ([(-0.02, -0.08), (-0.13, -0.01), (-0.20, 0.09)], 0.013),
+                 ([(0.09, 0.00), (0.12, -0.11)], 0.009),
+                 ([(-0.13, -0.01), (-0.15, 0.11), (-0.09, 0.22)], 0.009),
+                 ([(-0.02, -0.08), (-0.02, 0.07), (0.04, 0.19)], 0.011))
+        vein_d = None
+        for pts, wdt in veins:
+            vd = _sd_polyline(x, y, pts, wdt)
+            vein_d = vd if vein_d is None else np.minimum(vein_d, vd)
+        interior = np.clip(0.5 - d * size, 0.0, 1.0)
+        vein_cov = np.clip(0.5 - vein_d * size, 0.0, 1.0) * interior
+        _over(img, (1.00, 0.92, 0.60), vein_cov * 0.60)
+
+        # Nucleo incandescente en el centro de la masa.
+        _add(img, (1.00, 0.86, 0.45),
+             np.exp(-((x ** 2 + (y + 0.02) ** 2) / 0.030)) * 0.55 * interior)
+
+        # Vasos: aorta dorada viva, vena mas palida.
+        _over(img, (0.90, 0.62, 0.24), np.clip(0.5 - aorta * size, 0.0, 1.0) * 0.55)
+        _over(img, (0.95, 0.90, 0.70), np.clip(0.5 - vena * size, 0.0, 1.0) * 0.55)
+
+        # Brillo humedo arriba-izquierda + punto especular blanco.
+        _add(img, (1.00, 0.90, 0.60),
+             np.exp(-(((x + 0.20) ** 2 + (y + 0.20) ** 2) / 0.014)) * 0.60 * interior)
+        _add(img, (1.00, 1.00, 0.95),
+             np.exp(-(((x + 0.15) ** 2 + (y + 0.25) ** 2) / 0.0016)) * 0.95 * interior)
+
+        # Contorno oscuro (carbon) definiendo la silueta.
+        _over(img, (0.10, 0.06, 0.02), (1.0 - _sstep(0.0, 0.022, -d)) * 0.60 * interior)
+    return _render_item(paint)
+
+
 def make_amuleto():
     """Amuleto del Latido (64x64): aro de oro facetado con corazon pulsante.
 
@@ -1344,6 +1405,7 @@ def generate_textures():
         os.path.join(TEX_ENTITY, "sombra_debil.png"): make_sombra(),
         os.path.join(TEX_ENTITY, "umbral.png"): make_umbral(),
         os.path.join(TEX_ITEM, "corazon_silente.png"): make_corazon(),
+        os.path.join(TEX_ITEM, "corazon_verdadero.png"): make_corazon_verdadero(),
         os.path.join(TEX_ITEM, "amuleto_latido.png"): make_amuleto(),
         os.path.join(TEX_ITEM, "simbolo_alba.png"): make_simbolo_alba(),
         os.path.join(TEX_ITEM, "guadana_segador.png"): make_guadana(),

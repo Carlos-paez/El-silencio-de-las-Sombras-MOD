@@ -38,6 +38,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.CENIZA_SILENTE.get());
                         output.accept(ModItems.BRUJULA_CENIZA.get());
                         output.accept(ModItems.PERGAMINO_RETORNO.get());
+                        output.accept(ModItems.CORAZON_VERDADERO.get());
                         output.accept(ModItems.EL_SILENTE_SPAWN_EGG.get());
                         output.accept(ModItems.SOMBRA_DEBIL_SPAWN_EGG.get());
                         output.accept(ModItems.UMBRAL_SPAWN_EGG.get());
