@@ -4,6 +4,7 @@ import com.elsilente.ElSilenteMod;
 import com.elsilente.block.TrofeoUmbralBlockEntity;
 import com.elsilente.config.ElSilenteConfig;
 import com.elsilente.event.AdvancementHandler;
+import com.elsilente.registry.ModEntities;
 import com.elsilente.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -83,6 +84,12 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
             RawAnimation.begin().thenPlay("animation.el_silente.attack");
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+
+    /**
+     * El Silente "marcado" (sistema de nemesis): mas rapido e insensible a la
+     * mirada del jugador. Se activa al emboscar a un jugador con rencor alto.
+     */
+    private boolean marked;
 
     /**
      * Reaparecimientos diferidos de El Silente (tras un desvanecimiento o por el
@@ -203,16 +210,42 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
         this.entityData.set(DATA_AGGRO, aggro);
     }
 
+    /** ¿El Silente acecha marcado por el nemesis? */
+    public boolean isMarked() {
+        return this.marked;
+    }
+
+    /**
+     * Activa/desactiva el estado marcado. Marcado acelera y aplica la ventaja
+     * persistente (se reaplica al cargar). El rencor se controla desde
+     * {@code NemesisHandler}.
+     */
+    public void setMarked(boolean marked) {
+        this.marked = marked;
+        if (marked) {
+            this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.38D);
+        }
+    }
+
+    /** ¿Es la variante del Reino de las Sombras (Silente Verdadero)? */
+    public boolean isRealmVariant() {
+        return this.getType() == ModEntities.SILENTE_VERDADERO.get();
+    }
+
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Aggro", this.isAggro());
+        tag.putBoolean("Marked", this.marked);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.setAggro(tag.getBoolean("Aggro"));
+        if (tag.getBoolean("Marked")) {
+            this.setMarked(true);
+        }
     }
 
     @Override
@@ -279,7 +312,8 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
         if (stared) {
             this.stareTicks++;
             // Esquivo: se disuelve al poco de mirarle de frente (solo en STALK).
-            if (this.stareTicks >= stareTicksToVanish()) {
+            // Marcado por el nemesis, sin embargo, sostiene la mirada.
+            if (!this.marked && this.stareTicks >= stareTicksToVanish()) {
                 vanish();
                 return;
             }

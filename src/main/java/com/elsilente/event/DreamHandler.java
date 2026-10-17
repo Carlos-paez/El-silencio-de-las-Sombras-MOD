@@ -97,6 +97,8 @@ public class DreamHandler {
             ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> serverPlayer),
                     new NightmareFlashPacket(NightmareFlashPacket.DEFAULT_DURATION));
             PresenceHandler.raise(serverPlayer, 20);
+            // Una pesadilla tambien alimenta el rencor del nemesis.
+            NemesisHandler.raise(serverPlayer, 5);
         }
     }
 }

@@ -75,5 +75,6 @@
   "elsilente.tooltip.simbolo.lore": "The only strike a Shadow cannot resist",
   "elsilente.chest.silente": "The Silent One's Chest",
   "elsilente.message.theft.stolen": "Something has been taken from you...",
-  "elsilente.message.theft.trail": "The Heartbeat Amulet will beat toward what was stolen."
+  "elsilente.message.theft.trail": "The Heartbeat Amulet will beat toward what was stolen.",
+  "elsilente.message.nemesis.marked": "Its eyes have recognised you: it will no longer forget your face."
 }

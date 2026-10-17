@@ -104,9 +104,11 @@ public class AmbushHandler {
                 continue;
             }
             AMBUSH_SILENCED_UNTIL.remove(player.getUUID());
-            // La presencia acumulada aumenta la probabilidad de emboscada (+50% al maximo).
+            // La presencia acumulada aumenta la probabilidad de emboscada (+50% al maximo)
+            // y el rencor del nemesis suma hasta otro +50%.
             float presenceBoost = 1.0F + (PresenceHandler.getLevel(player) / (float) PresenceHandler.MAX) * 0.5F;
-            if (player.getRandom().nextFloat() > Math.min(1.0F, chance * presenceBoost)) {
+            float nemesisBoost = 1.0F + NemesisHandler.fraction(player) * 0.5F;
+            if (player.getRandom().nextFloat() > Math.min(1.0F, chance * presenceBoost * nemesisBoost)) {
                 continue;
             }
 
@@ -125,8 +127,12 @@ public class AmbushHandler {
             }
             entity.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, player.getYRot(), 0.0F);
             level.addFreshEntity(entity);
+            if (NemesisHandler.isMarked(player)) {
+                entity.setMarked(true);
+            }
             entity.startChase(player);
             PresenceHandler.raise(player, 20);
+            NemesisHandler.raise(player, 5);
             level.playSound(null, pos, ModSounds.SCREAM.get(), SoundSource.HOSTILE, 1.5F, 1.0F);
             level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5D, pos.getY() + 1.0D,
                     pos.getZ() + 0.5D, 30, 0.4D, 0.8D, 0.4D, 0.02D);
@@ -161,6 +167,9 @@ public class AmbushHandler {
             }
             entity.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, player.getYRot(), 0.0F);
             level.addFreshEntity(entity);
+            if (NemesisHandler.isMarked(player)) {
+                entity.setMarked(true);
+            }
             level.playSound(null, pos, ModSounds.WHISPER.get(), SoundSource.HOSTILE, 0.5F, 0.9F);
         }
     }

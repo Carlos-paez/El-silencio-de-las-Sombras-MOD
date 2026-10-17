@@ -87,6 +87,8 @@ public class TheftHandler {
         if (!(event.getSource().getEntity() instanceof ElSilenteEntity)) {
             return;
         }
+        // El Silente te ha cazado: su rencor (nemesis) sube.
+        NemesisHandler.raise(player, 15);
         if (!ElSilenteConfig.COMMON.theftEnabled.get()) {
             return;
         }
