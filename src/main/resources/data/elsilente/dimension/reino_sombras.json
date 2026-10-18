@@ -41,6 +41,18 @@
             "depth": 0.5,
             "offset": 0.1
           }
+        },
+        {
+          "biome": "elsilente:bosque_ceniza",
+          "parameters": {
+            "temperature": 0.3,
+            "humidity": 0.6,
+            "continentalness": 0.0,
+            "erosion": 0.1,
+            "weirdness": -0.4,
+            "depth": 0.0,
+            "offset": 0.0
+          }
         }
       ]
     }
