@@ -2,8 +2,8 @@
   "placement": {
     "type": "minecraft:random_spread",
     "salt": 20241017,
-    "separation": 6,
-    "spacing": 18
+    "separation": 4,
+    "spacing": 14
   },
   "structures": [
     {
@@ -13,6 +13,14 @@
     {
       "structure": "elsilente:monolito_ceniza",
       "weight": 2
+    },
+    {
+      "structure": "elsilente:ruinas_ceniza",
+      "weight": 1
+    },
+    {
+      "structure": "elsilente:pilar_ceniza",
+      "weight": 1
     }
   ]
 }

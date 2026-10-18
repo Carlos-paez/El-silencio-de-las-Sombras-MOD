@@ -1783,6 +1783,148 @@ def make_cripta_nbt():
     return _structure_nbt(w, h, d, palette, blocks, entities)
 
 
+def make_ruinas_ceniza_nbt():
+    """Ruinas de Ceniza (7x5x7): muro roto con ofrenda de tierra de almas."""
+    w, h, d = 7, 5, 7
+    palette = [
+        ("minecraft:air", None),                                  # 0
+        ("minecraft:cracked_polished_blackstone_bricks", None),   # 1
+        ("minecraft:polished_blackstone", None),                  # 2
+        ("minecraft:blackstone", None),                           # 3
+        ("minecraft:soul_soil", None),                            # 4
+        ("minecraft:soul_lantern", {"hanging": "false", "waterlogged": "false"}),  # 5
+        ("minecraft:chest", {"facing": "north", "type": "single", "waterlogged": "false"}),  # 6
+    ]
+    blocks = {}
+    # Suelo 7x7 de pizarra pulida, agrietada en el borde.
+    for z in range(d):
+        for x in range(w):
+            if x in (0, 6) or z in (0, 6):
+                blocks[(x, 0, z)] = 1 if (x + z) % 2 == 0 else 2
+            else:
+                blocks[(x, 0, z)] = 2
+    # Muro trasero (z=6) en ruinas, con huecos.
+    for y in (1, 2, 3):
+        for x in range(1, 6):
+            if (x * 5 + y * 3) % 4 == 0:
+                continue
+            blocks[(x, y, 6)] = 1
+    # Postes de esquina agrietados.
+    for (px, pz) in ((1, 6), (5, 6)):
+        blocks[(px, 1, pz)] = 3
+        blocks[(px, 2, pz)] = 1
+    # Ofrenda central: tierra de almas en cruz con cofre encima.
+    for (x, z) in ((3, 4), (2, 4), (4, 4), (3, 3)):
+        blocks[(x, 1, z)] = 4
+    blocks[(3, 2, 4)] = 6
+    # Faroles de almas flanqueando la ofrenda.
+    blocks[(1, 1, 3)] = 5
+    blocks[(5, 1, 3)] = 5
+    entities = {(3, 2, 4): _chest_loot("elsilente:chests/ruinas_ceniza")}
+    return _structure_nbt(w, h, d, palette, blocks, entities)
+
+
+def make_pilar_ceniza_nbt():
+    """Pilar de Ceniza (5x7x5): columna rota rematada en obsidiana que llora."""
+    w, h, d = 5, 7, 5
+    palette = [
+        ("minecraft:air", None),                                  # 0
+        ("minecraft:basalt", {"axis": "y"}),                      # 1
+        ("minecraft:cracked_polished_blackstone_bricks", None),   # 2
+        ("minecraft:polished_blackstone", None),                  # 3
+        ("minecraft:crying_obsidian", None),                      # 4
+        ("minecraft:chest", {"facing": "east", "type": "single", "waterlogged": "false"}),  # 5
+        ("minecraft:soul_lantern", {"hanging": "false", "waterlogged": "false"}),  # 6
+    ]
+    blocks = {}
+    # Base 3x3 de pizarra pulida, agrietada en las esquinas.
+    for z in range(1, 4):
+        for x in range(1, 4):
+            blocks[(x, 0, z)] = 2 if (x in (1, 3) and z in (1, 3)) else 3
+    # Columna central de basalto con una banda agrietada.
+    for y in range(1, 6):
+        blocks[(2, y, 2)] = 2 if y == 3 else 1
+    # Remate de obsidiana que llora.
+    blocks[(2, 6, 2)] = 4
+    # Cofre y farol al pie.
+    blocks[(1, 0, 1)] = 3
+    blocks[(1, 1, 1)] = 5
+    blocks[(3, 1, 1)] = 6
+    entities = {(1, 1, 1): _chest_loot("elsilente:chests/pilar_ceniza")}
+    return _structure_nbt(w, h, d, palette, blocks, entities)
+
+
+def make_altar_ruinas_nbt():
+    """Altar en Ruinas (7x5x7): altar de piedra del Overworld con cofre."""
+    w, h, d = 7, 5, 7
+    wall = {"up": "false", "north": "false", "east": "false",
+            "south": "false", "west": "false", "waterlogged": "false"}
+    palette = [
+        ("minecraft:air", None),                        # 0
+        ("minecraft:cracked_stone_bricks", None),       # 1
+        ("minecraft:mossy_stone_bricks", None),         # 2
+        ("minecraft:stone_bricks", None),               # 3
+        ("minecraft:chiseled_stone_bricks", None),      # 4
+        ("minecraft:chest", {"facing": "north", "type": "single", "waterlogged": "false"}),  # 5
+        ("minecraft:mossy_cobblestone_wall", wall),     # 6
+        ("minecraft:cobblestone_wall", wall),           # 7
+    ]
+    blocks = {}
+    # Suelo 7x7 con borde musgoso.
+    for z in range(d):
+        for x in range(w):
+            if x in (0, 6) or z in (0, 6):
+                blocks[(x, 0, z)] = 2
+            elif (x + z) % 4 == 0:
+                blocks[(x, 0, z)] = 1
+            else:
+                blocks[(x, 0, z)] = 3
+    # Muro trasero en ruinas, con huecos.
+    for y in (1, 2):
+        for x in range(1, 6):
+            if (x * 3 + y) % 4 == 0:
+                continue
+            blocks[(x, y, 6)] = 2 if (x + y) % 3 == 0 else 1
+    # Altar central: sillar cincelado con cofre encima.
+    blocks[(3, 1, 3)] = 4
+    for (x, z) in ((2, 3), (4, 3), (3, 2)):
+        blocks[(x, 1, z)] = 3
+    blocks[(3, 2, 3)] = 5
+    # Pilares musgosos rotos.
+    blocks[(1, 1, 1)] = 6
+    blocks[(1, 2, 1)] = 7
+    blocks[(5, 1, 1)] = 6
+    entities = {(3, 2, 3): _chest_loot("elsilente:chests/altar_ruinas")}
+    return _structure_nbt(w, h, d, palette, blocks, entities)
+
+
+def make_pilar_ruinas_nbt():
+    """Columna en Ruinas (5x7x5): pilar de piedra del Overworld con cofre."""
+    w, h, d = 5, 7, 5
+    palette = [
+        ("minecraft:air", None),                   # 0
+        ("minecraft:stone_bricks", None),          # 1
+        ("minecraft:cracked_stone_bricks", None),  # 2
+        ("minecraft:mossy_stone_bricks", None),    # 3
+        ("minecraft:chiseled_stone_bricks", None), # 4
+        ("minecraft:chest", {"facing": "south", "type": "single", "waterlogged": "false"}),  # 5
+    ]
+    blocks = {}
+    # Base 3x3 musgosa, agrietada en las esquinas.
+    for z in range(1, 4):
+        for x in range(1, 4):
+            blocks[(x, 0, z)] = 3 if (x in (1, 3) and z in (1, 3)) else 1
+    # Columna rota con banda agrietada y remate cincelado.
+    for y in range(1, 5):
+        blocks[(2, y, 2)] = 2 if y == 3 else 1
+    blocks[(2, 5, 2)] = 4
+    # Cofre al pie.
+    blocks[(1, 0, 1)] = 3
+    blocks[(1, 1, 1)] = 5
+    entities = {(1, 1, 1): _chest_loot("elsilente:chests/pilar_ruinas")}
+    return _structure_nbt(w, h, d, palette, blocks, entities)
+
+
 def generate_structure():
     print("Generando estructuras de worldgen...")
     os.makedirs(STRUCT_DATA, exist_ok=True)
@@ -1790,6 +1932,10 @@ def generate_structure():
         "santuario.nbt": make_santuario_nbt(),
         "monolito_ceniza.nbt": make_monolito_nbt(),
         "cripta_vigilantes.nbt": make_cripta_nbt(),
+        "ruinas_ceniza.nbt": make_ruinas_ceniza_nbt(),
+        "pilar_ceniza.nbt": make_pilar_ceniza_nbt(),
+        "altar_ruinas.nbt": make_altar_ruinas_nbt(),
+        "pilar_ruinas.nbt": make_pilar_ruinas_nbt(),
     }
     for name, data in built.items():
         path = os.path.join(STRUCT_DATA, name)

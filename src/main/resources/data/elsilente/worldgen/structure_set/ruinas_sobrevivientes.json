@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 20241018,
+    "separation": 12,
+    "spacing": 32
+  },
+  "structures": [
+    {
+      "structure": "elsilente:altar_ruinas",
+      "weight": 1
+    },
+    {
+      "structure": "elsilente:pilar_ruinas",
+      "weight": 1
+    }
+  ]
+}
