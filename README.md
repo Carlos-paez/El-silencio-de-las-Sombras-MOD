@@ -194,6 +194,19 @@ La derrota del Umbral ya no agota el contenido: su muerte abre una **Grieta del 
 - **Advancements**: *«Cruzaste el Umbral»*, *«Le arrancaste su Corazón»* y *«El Rey Silente»*.
 - Se puede desactivar con `endgame.realmEnabled=false`; las tormentas con `endgame.realmAshStorm=false`.
 
+### Jefes del reino (§17): El Celador y La Madre de Cenizas
+
+Dos jefes opcionales, con mecánicas opuestas, que **no tocan el portal**: la Grieta sigue abriéndose solo con el Umbral.
+
+- **Arenas de worldgen** (`arena_celador`, `arena_madre_cenizas`): dos `jigsaw` del reino (structure_set `reino_arenas`, spacing 40, separation 12) con el altar de invocación en el centro. `BossInvocationHandler`: Corazón Silente en la mano sobre `soul_sand` (Celador) o `magma_block` (Madre) dentro del reino; consume el corazón salvo en creativo y se bloquea si ya hay un jefe del reino a < 96 b.
+- **El Celador** (`CeladorEntity`, 450 HP): **guardia** de 120 puntos (−70 % de daño mientras dura). Cada golpe la gasta; al romperse entra en **estupor** 80 ticks (daño pleno, ×1,5 en Fase 2) y al salir recarga al 60 %. Embestida en línea recta cada ~10 s; al 60 % ruge y gana velocidad, al 25 % entra en **rage** con onda de ceniza (daño + empuje + Oscuridad).
+- **La Madre de Cenizas** (`MadreCenizasEntity`, 420 HP): invoca Sombras Débiles (máx. 5) y se **cura 4 HP por cada una viva** a ≤ 16 b cada 2 s. Las invocadas llevan la marca `ElSilenteMadreAdd`: son mortales con cualquier arma y no se disipan por luz (las salvajes siguen exigiendo el Símbolo del Alba). Al 50 % las **absorbe** (10 HP cada una) y baja a cuerpo a cuerpo con slam de área; al 30 % invoca **dos El Silentes** y desata la ceniza.
+- **Persistencia**: ambos guardan fase/guardia/rage en NBT, no se desvanecen (`checkDespawn` vacío, `removeWhenFarAway` false) y **no** disparan el portal del reino (solo `UmbralEntity`).
+- **Drops**: `nucleo_celador` y `corona_cenizas` (trofeos con flavor) + oro, huesos, lágrimas de ghast e incienso.
+- **Sello del Umbral** (`SelloUmbralItem`): al derrotar a los dos, `AdvancementHandler` concede el advancement `sello_umbral` y entrega el sello (idempotente). Pasivo: pulso de Fuerza + Resistencia cada 5 s y limpia la Oscuridad.
+- **Assets**: texturas de entidad 64×64, texturas de item 64×64 por SDF y 5 sonidos procedurales generados por `scripts/generate_assets.py`; modelos `HumanoidModel` (sin GeckoLib).
+- Config: `endgame.realmBossesEnabled`, `endgame.realmBossesHealthScale`.
+
 ---
 
 ## 🕯️ Luces apagadas (`SnuffLightGoal`)

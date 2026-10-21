@@ -49,6 +49,8 @@ import java.util.UUID;
  *  - Solo ataca si el jugador esta a menos de 8 bloques: 1 corazon (2 HP) cada
  *    3 segundos (60 ticks).
  *  - Invulnerable a todo salvo el arma simbolica (elsilente:simbolo_alba).
+ *    Excepcion: las que invoca La Madre de Cenizas (§17) son mortales con
+ *    cualquier arma y no se disipan por luz.
  *  - Se disipa con una fuente de luz (luz >= 8) cerca de donde pisa.
  *  - Acumula el dano infligido: al llegar a 10 HP evoluciona en un El Silente
  *    que entra directamente en persecucion.
@@ -64,6 +66,11 @@ public class SombraDebilEntity extends PathfinderMob {
     private static final int EVOLVE_WARN = DAMAGE_TO_EVOLVE - 2;
     /** Enfriamiento entre mordiscos: 1 corazon cada 3 segundos. */
     private static final int ATTACK_COOLDOWN = 60;
+    /**
+     * Marca de las Sombras invocadas por La Madre de Cenizas (§17): son mortales
+     * con cualquier arma para que la pelea no exija el Simbolo del Alba.
+     */
+    public static final String TAG_MADRE_ADD = "ElSilenteMadreAdd";
 
     private static final UUID EVOLVE_SPEED_ID =
             UUID.fromString("6c1f0e2b-3a7d-4f5e-9b21-8d4e7a0c5f13");
@@ -118,6 +125,11 @@ public class SombraDebilEntity extends PathfinderMob {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return false;
         }
+        // Las Sombras que invoca La Madre de Cenizas son mortales con cualquier
+        // arma: la pelea no puede depender de llevar el Simbolo del Alba encima.
+        if (isMadreAdd()) {
+            return false;
+        }
         Entity attacker = source.getEntity();
         if (attacker instanceof Player player) {
             if (player.getMainHandItem().is(ModItems.SIMBOLO_ALBA.get())
@@ -147,7 +159,8 @@ public class SombraDebilEntity extends PathfinderMob {
             this.level().playSound(null, this.blockPosition(), ModSounds.SHADOW_IDLE.get(),
                     SoundSource.NEUTRAL, 0.25F, 1.0F);
         }
-        if (this.level().getMaxLocalRawBrightness(this.blockPosition()) >= 8) {
+        // Se disipa con luz, salvo las invocadas por La Madre (pelea del reino).
+        if (!isMadreAdd() && this.level().getMaxLocalRawBrightness(this.blockPosition()) >= 8) {
             dissipate();
         }
         // Telegrafo de evolucion: almas asomando cuando esta a un mordisco
@@ -168,6 +181,11 @@ public class SombraDebilEntity extends PathfinderMob {
                     SoundSource.NEUTRAL, 0.5F, 1.4F);
         }
         this.discard();
+    }
+
+    /** ¿Es una sombra invocada por La Madre de Cenizas? (mortal y estable) */
+    public boolean isMadreAdd() {
+        return this.getPersistentData().getBoolean(TAG_MADRE_ADD);
     }
 
     // ---------------------------------------------------------------------------

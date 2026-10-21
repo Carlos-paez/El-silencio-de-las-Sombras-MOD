@@ -1,0 +1,19 @@
+{
+  "parent": "elsilente:derrota_celador",
+  "display": {
+    "icon": { "item": "elsilente:sello_umbral" },
+    "title": { "translate": "advancements.elsilente.sello_umbral.title" },
+    "description": { "translate": "advancements.elsilente.sello_umbral.description" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "otorgado": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [ [ "otorgado" ] ],
+  "sends_telemetry_event": true
+}

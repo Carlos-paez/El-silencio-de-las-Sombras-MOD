@@ -72,5 +72,30 @@
     "category": "hostile",
     "subtitle": "subtitles.elsilente.silente.claws",
     "sounds": [ { "name": "elsilente:claws", "stream": false } ]
+  },
+  "silente.celador_roar": {
+    "category": "hostile",
+    "subtitle": "subtitles.elsilente.silente.celador_roar",
+    "sounds": [ { "name": "elsilente:celador_roar", "stream": false } ]
+  },
+  "silente.celador_break": {
+    "category": "hostile",
+    "subtitle": "subtitles.elsilente.silente.celador_break",
+    "sounds": [ { "name": "elsilente:celador_break", "stream": false } ]
+  },
+  "silente.madre_roar": {
+    "category": "hostile",
+    "subtitle": "subtitles.elsilente.silente.madre_roar",
+    "sounds": [ { "name": "elsilente:madre_roar", "stream": false } ]
+  },
+  "silente.madre_summon": {
+    "category": "hostile",
+    "subtitle": "subtitles.elsilente.silente.madre_summon",
+    "sounds": [ { "name": "elsilente:madre_summon", "stream": false } ]
+  },
+  "silente.madre_absorb": {
+    "category": "hostile",
+    "subtitle": "subtitles.elsilente.silente.madre_absorb",
+    "sounds": [ { "name": "elsilente:madre_absorb", "stream": false } ]
   }
 }

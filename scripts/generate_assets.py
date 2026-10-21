@@ -331,6 +331,74 @@ def make_claws():
     return normalize(noise * env * 0.9 + body, 0.75)
 
 
+def make_celador_roar():
+    """Rugido metalico del Celador (1.7 s): grave de yunque + chirrido de armadura."""
+    n = int(SR * 1.7)
+    rng = np.random.default_rng(83)
+    t = np.arange(n) / SR
+    body = saw(ramp(n, 76.0, 42.0))
+    metal = bandpass(rng.standard_normal(n), 320.0, 1500.0)
+    clang = np.sin(2 * np.pi * 410.0 * t) * exp_decay(n, 0.35)
+    env = np.clip(np.linspace(0.0, 1.5, n) * np.exp(-t / 1.15), 0.0, 1.5)
+    return normalize((body * 0.75 + metal * 0.5) * env + clang * 0.22, 0.95)
+
+
+def make_celador_break():
+    """La guardia se quiebra (0,9 s): crujido de metal y cascotes que caen."""
+    n = int(SR * 0.9)
+    rng = np.random.default_rng(89)
+    t = np.arange(n) / SR
+    crack = bandpass(rng.standard_normal(n), 1200.0, 6000.0) * exp_decay(n, 0.06)
+    boom = np.sin(2 * np.pi * 88.0 * t) * exp_decay(n, 0.18) * 0.9
+    debris = np.zeros(n)
+    for start_s in (0.10, 0.22, 0.38, 0.55):
+        start = int(SR * start_s)
+        length = min(int(SR * 0.12), n - start)
+        if length <= 0:
+            continue
+        tt = np.arange(length) / SR
+        tone = np.sin(2 * np.pi * rng.uniform(700.0, 1600.0) * tt)
+        debris[start:start + length] += tone * exp_decay(length, 0.05) * 0.35
+    return normalize(crack * 0.9 + boom + debris, 0.9)
+
+
+def make_madre_roar():
+    """Aullido etereo de La Madre (1.9 s): agudo vibrante envuelto en ceniza."""
+    n = int(SR * 1.9)
+    rng = np.random.default_rng(97)
+    t = np.arange(n) / SR
+    vibrato = 1.0 + 0.02 * np.sin(2 * np.pi * 5.2 * t)
+    howl = sine(ramp(n, 210.0, 330.0) * vibrato)
+    air = bandpass(rng.standard_normal(n), 900.0, 4200.0)
+    env = np.clip(np.linspace(0.0, 1.3, n) * np.exp(-t / 1.4), 0.0, 1.3)
+    sub = sine(ramp(n, 55.0, 48.0)) * env * 0.35
+    return normalize(howl * env * 0.55 + air * env * 0.35 + sub, 0.9)
+
+
+def make_madre_summon():
+    """La Madre invoca (1.2 s): enjambre que asciende con un golpe de vacio."""
+    n = int(SR * 1.2)
+    rng = np.random.default_rng(101)
+    t = np.arange(n) / SR
+    swarm = bandpass(rng.standard_normal(n), 500.0, 3400.0)
+    rise = np.linspace(0.0, 1.0, n) ** 2
+    bell = np.sin(2 * np.pi * 620.0 * t) * exp_decay(n, 0.5) * 0.3
+    thud = np.sin(2 * np.pi * 70.0 * t) * np.exp(-((t - 1.0) ** 2) / 0.0009) * 0.8
+    return normalize(swarm * rise * 0.7 + bell + thud, 0.9)
+
+
+def make_madre_absorb():
+    """Absorcion de sombras (1.3 s): succion inversa y latido final."""
+    n = int(SR * 1.3)
+    rng = np.random.default_rng(103)
+    t = np.arange(n) / SR
+    suck = bandpass(rng.standard_normal(n), 120.0, 2000.0)
+    suck = suck * (1.0 - np.linspace(0.0, 1.0, n)) ** 2
+    metal = np.sin(2 * np.pi * 190.0 * t) * exp_decay(n, 0.6) * 0.35
+    beat = np.sin(2 * np.pi * 48.0 * t) * np.exp(-((t - 1.05) ** 2) / 0.002) * 0.9
+    return normalize(suck + metal + beat, 0.9)
+
+
 RECIPES = {
     "heartbeat": make_heartbeat,
     "whisper": make_whisper,
@@ -348,6 +416,11 @@ RECIPES = {
     "shadow_idle": make_shadow_idle,
     "umbral_roar": make_umbral_roar,
     "umbral_summon": make_umbral_summon,
+    "celador_roar": make_celador_roar,
+    "celador_break": make_celador_break,
+    "madre_roar": make_madre_roar,
+    "madre_summon": make_madre_summon,
+    "madre_absorb": make_madre_absorb,
 }
 
 
@@ -697,6 +770,98 @@ def make_umbral():
             for x in range(x0, x1):
                 if (x + y) % 3 == 0:
                     px[x, y] = (86, 78, 104, 255)
+    return img
+
+
+def make_celador():
+    """El Celador (jefe): hierro oscuro con remaches, yelmo de ascuas y hombreras."""
+    rng = np.random.default_rng(113)
+    grain = rng.integers(0, 10, size=(64, 64))
+    col = np.arange(64).reshape(1, 64)
+    row = np.arange(64).reshape(64, 1)
+    streak = np.sin(col / 4.3) * 3.0 + np.sin(row / 5.9) * 2.0
+    g = np.clip(grain + streak + 18, 6, 60).astype(np.uint8)
+    rgb = np.zeros((64, 64, 4), dtype=np.uint8)
+    rgb[..., 0] = np.clip(g.astype(int) + 4, 0, 255).astype(np.uint8)
+    rgb[..., 1] = g
+    rgb[..., 2] = np.clip(g.astype(int) - 6, 0, 255).astype(np.uint8)
+    rgb[..., 3] = 255
+    img = Image.frombytes("RGBA", (64, 64), rgb.tobytes())
+    px = img.load()
+
+    # Remaches de la armadura.
+    for y in range(24, 40, 5):
+        for x in (3, 33):
+            px[x, y] = (70, 62, 56, 255)
+
+    # Yelmo (10,10)-(20,20): metal oscuro, ojos de ascua y cresta.
+    _fill(px, 10, 10, 20, 20, (26, 22, 22, 255))
+    for (x0, x1) in ((12, 14), (16, 18)):
+        _fill(px, x0, 13, x1, 17, (150, 60, 20, 255))
+        _fill(px, x0 + 1, 14, x1 - 1, 16, (255, 180, 80, 255))
+    _fill(px, 14, 10, 16, 20, (54, 30, 20, 255))
+    _fill(px, 12, 18, 18, 20, (48, 26, 18, 255))
+
+    # Coraza frontal (6,26)-(18,42): placa con costura incandescente.
+    _fill(px, 6, 26, 18, 42, (32, 28, 27, 255))
+    _fill(px, 11, 27, 13, 41, (60, 34, 22, 255))
+    for y in range(28, 41, 3):
+        _fill(px, 11, y, 13, y + 1, (210, 120, 40, 255))
+    for yy in (28, 34, 40):
+        px[8, yy] = (86, 74, 64, 255)
+        px[15, yy] = (86, 74, 64, 255)
+
+    # Cuernos de hueso (40,0)-(56,7).
+    for y in range(0, 7):
+        for x in range(40, 56):
+            if (x + y) % 4 < 2:
+                px[x, y] = (196, 186, 168, 255)
+
+    # Hombreras (36,20)-(56,40): metal con borde marcado.
+    for y in range(20, 40):
+        for x in range(36, 56):
+            if x in (36, 55) or y in (20, 39):
+                px[x, y] = (72, 62, 52, 255)
+    return img
+
+
+def make_madre_cenizas():
+    """La Madre de Cenizas (jefa): tunica de ceniza violeta, rostro palido y brasas."""
+    rng = np.random.default_rng(127)
+    grain = rng.integers(0, 12, size=(64, 64))
+    row = np.arange(64).reshape(64, 1)
+    shade = np.sin(row / 6.0) * 4.0
+    g = np.clip(grain + shade, 0, 26).astype(np.uint8)
+    rgb = np.zeros((64, 64, 4), dtype=np.uint8)
+    rgb[..., 0] = np.clip(g.astype(int) + 18, 0, 255).astype(np.uint8)
+    rgb[..., 1] = np.clip(g.astype(int) + 8, 0, 255).astype(np.uint8)
+    rgb[..., 2] = np.clip(g.astype(int) + 34, 0, 255).astype(np.uint8)
+    rgb[..., 3] = 255
+    img = Image.frombytes("RGBA", (64, 64), rgb.tobytes())
+    px = img.load()
+
+    # Cara palida (8,8)-(16,16) con ojos violetas hundidos y boca oscura.
+    _fill(px, 8, 8, 16, 16, (196, 188, 186, 255))
+    for (x0, x1) in ((10, 11), (13, 14)):
+        _fill(px, x0, 11, x1, 12, (92, 58, 140, 255))
+        px[x0, 11] = (226, 210, 255, 255)
+    _fill(px, 11, 14, 13, 15, (72, 54, 74, 255))
+
+    # Manto frontal (33,1)-(45,21): violeta profundo con borde deshilachado.
+    _fill(px, 33, 1, 45, 21, (44, 30, 62, 255))
+    for x in range(33, 45, 2):
+        _fill(px, x, 18, x + 1, 21, (28, 20, 40, 255))
+    for y in range(4, 18, 3):
+        _fill(px, 34, y, 44, y + 1, (66, 48, 92, 255))
+
+    # Tunica frontal (6,22)-(18,38): ceniza con brasa en el pecho.
+    _fill(px, 6, 22, 18, 38, (38, 30, 46, 255))
+    _fill(px, 11, 26, 13, 30, (120, 60, 30, 255))
+    _fill(px, 11, 27, 13, 29, (230, 130, 50, 255))
+    for y in range(31, 38):
+        for x in range(7, 17):
+            if (x * 3 + y * 5) % 11 == 0:
+                px[x, y] = (58, 46, 66, 255)
     return img
 
 
@@ -1392,6 +1557,104 @@ def make_pergamino():
     return _render_item(paint)
 
 
+def make_nucleo_celador():
+    """Nucleo del Celador (64x64): prisma de hierro con corazon de ascuas."""
+    def paint(x, y, img, size):
+        d = _sd_box(x, y, 0.0, 0.02, 0.24, 0.28, 0.09)
+        cov, luz = _shade(d, size, bevel=0.09)
+        _over(img, np.array((0.30, 0.26, 0.23), np.float32) * luz[..., None], cov)
+
+        # Vetas de forja diagonales.
+        for ang in (-0.55, 0.10, 0.70):
+            seam = _sd_segment(x, y,
+                               (0.24 * np.cos(ang), 0.02 + 0.28 * np.sin(ang)),
+                               (-0.24 * np.cos(ang), 0.02 - 0.28 * np.sin(ang)))
+            _over(img, (0.52, 0.44, 0.36),
+                  np.clip(0.5 - seam * size, 0.0, 1.0) * 0.45 * cov)
+
+        # Corazon incandescente.
+        inner = _sd_box(x, y, 0.0, 0.02, 0.10, 0.12, 0.05)
+        icov = np.clip(0.5 - inner * size, 0.0, 1.0)
+        _over(img, (0.95, 0.44, 0.12), icov * 0.85)
+        _add(img, (1.0, 0.62, 0.18),
+             np.exp(-((x ** 2 + (y - 0.02) ** 2) / 0.012)) * 0.8 * icov)
+
+        # Brillo especular y contorno.
+        _add(img, (1.0, 0.86, 0.62),
+             np.exp(-(((x + 0.12) ** 2 + (y + 0.16) ** 2) / 0.0035)) * 0.7 * cov)
+        _over(img, (0.08, 0.05, 0.03),
+              (1.0 - _sstep(0.0, 0.020, -d)) * 0.55 * cov)
+    return _render_item(paint)
+
+
+def make_corona_cenizas():
+    """Corona de Cenizas (64x64): aro de ceniza endurecida, tres picos y ascuas."""
+    def paint(x, y, img, size):
+        band = _sd_box(x, y, 0.0, 0.10, 0.30, 0.09, 0.03)
+        cov, luz = _shade(band, size, bevel=0.05)
+        _over(img, np.array((0.37, 0.33, 0.30), np.float32) * luz[..., None], cov)
+
+        # Tres picos (el central mas alto).
+        for cx, h in ((-0.20, 0.24), (0.0, 0.34), (0.20, 0.24)):
+            spike = _sd_box(x, y, cx, 0.02 - h * 0.5, 0.045, h * 0.5, 0.0)
+            scov, sluz = _shade(spike, size, bevel=0.03)
+            _over(img, np.array((0.31, 0.27, 0.25), np.float32) * sluz[..., None], scov)
+
+        # Ascuas en las puntas.
+        for cx, ty in ((-0.20, -0.22), (0.0, -0.32), (0.20, -0.22)):
+            _add(img, (1.0, 0.55, 0.15),
+                 np.exp(-(((x - cx) ** 2 + (y - ty) ** 2) / 0.004)) * 0.95)
+
+        # Grietas de ceniza en el aro.
+        rng = np.random.default_rng(131)
+        for _ in range(18):
+            gx = rng.uniform(-0.26, 0.26)
+            gy = rng.uniform(0.04, 0.17)
+            seg = _sd_segment(x, y, (gx, gy),
+                              (gx + rng.uniform(-0.06, 0.06), gy + rng.uniform(0.0, 0.05)))
+            _over(img, (0.85, 0.45, 0.15),
+                  np.clip(0.5 - seg * size, 0.0, 1.0) * 0.5 * cov)
+
+        _add(img, (1.0, 0.90, 0.70),
+             np.exp(-(((x + 0.16) ** 2 + (y + 0.02) ** 2) / 0.004)) * 0.45 * cov)
+    return _render_item(paint)
+
+
+def make_sello_umbral():
+    """Sello del Umbral (64x64): anillo de oro oscuro con runa violeta latente."""
+    def paint(x, y, img, size):
+        # Anillo exterior.
+        ring = np.abs(_sd_disc(x, y, 0.0, 0.0, 0.33)) - 0.055
+        cov, luz = _shade(ring, size, bevel=0.03)
+        _over(img, np.array((0.62, 0.47, 0.16), np.float32) * luz[..., None], cov)
+
+        # Disco interior de obsidiana.
+        inner = _sd_disc(x, y, 0.0, 0.0, 0.27)
+        icov, iluz = _shade(inner, size, bevel=0.10)
+        _over(img, np.array((0.10, 0.08, 0.16), np.float32) * iluz[..., None], icov)
+
+        # Runa romboidal violeta.
+        rune = np.abs(x) + np.abs(y) - 0.15
+        rcov = np.clip(0.5 - rune * size, 0.0, 1.0) * icov
+        _over(img, (0.72, 0.45, 0.95), rcov * 0.9)
+        _add(img, (0.85, 0.60, 1.0),
+             np.exp(-((x ** 2 + y ** 2) / 0.010)) * 0.75 * icov)
+
+        # Marcas radiales del anillo.
+        for i in range(8):
+            ang = i * np.pi / 4.0
+            seg = _sd_segment(x, y,
+                              (0.22 * np.cos(ang), 0.22 * np.sin(ang)),
+                              (0.30 * np.cos(ang), 0.30 * np.sin(ang)))
+            _over(img, (0.30, 0.20, 0.40),
+                  np.clip(0.5 - seg * size, 0.0, 1.0) * 0.6 * cov)
+
+        # Brillo especular.
+        _add(img, (1.0, 0.95, 0.75),
+             np.exp(-(((x + 0.10) ** 2 + (y + 0.14) ** 2) / 0.004)) * 0.55 * cov)
+    return _render_item(paint)
+
+
 def generate_textures():
     print("Generando texturas...")
     # --keep-art: no pisa los PNG que el usuario haya pintado a mano.
@@ -1404,7 +1667,12 @@ def generate_textures():
             (255, 54, 30, 255), (255, 96, 40, 130)),
         os.path.join(TEX_ENTITY, "sombra_debil.png"): make_sombra(),
         os.path.join(TEX_ENTITY, "umbral.png"): make_umbral(),
+        os.path.join(TEX_ENTITY, "celador.png"): make_celador(),
+        os.path.join(TEX_ENTITY, "madre_cenizas.png"): make_madre_cenizas(),
         os.path.join(TEX_ITEM, "corazon_silente.png"): make_corazon(),
+        os.path.join(TEX_ITEM, "nucleo_celador.png"): make_nucleo_celador(),
+        os.path.join(TEX_ITEM, "corona_cenizas.png"): make_corona_cenizas(),
+        os.path.join(TEX_ITEM, "sello_umbral.png"): make_sello_umbral(),
         os.path.join(TEX_ITEM, "corazon_verdadero.png"): make_corazon_verdadero(),
         os.path.join(TEX_ITEM, "amuleto_latido.png"): make_amuleto(),
         os.path.join(TEX_ITEM, "simbolo_alba.png"): make_simbolo_alba(),
@@ -1783,6 +2051,121 @@ def make_cripta_nbt():
     return _structure_nbt(w, h, d, palette, blocks, entities)
 
 
+def make_arena_celador_nbt():
+    """Arena del Celador (15x9x15): circo de pizarra con altar de almas y braseros.
+
+    El bloque de soul_sand del centro es el punto de invocacion (BossInvocationHandler):
+    Corazon Silente en la mano sobre la arena de almas despierta al Celador.
+    """
+    w, h, d = 15, 9, 15
+    palette = [
+        ("minecraft:air", None),                                     # 0
+        ("minecraft:polished_blackstone", None),                     # 1
+        ("minecraft:polished_blackstone_bricks", None),              # 2
+        ("minecraft:chiseled_polished_blackstone", None),            # 3
+        ("minecraft:cracked_polished_blackstone_bricks", None),      # 4
+        ("minecraft:blackstone", None),                              # 5
+        ("minecraft:soul_sand", None),                               # 6
+        ("minecraft:soul_lantern", {"hanging": "false", "waterlogged": "false"}),  # 7
+        ("minecraft:soul_fire", None),                               # 8
+        ("minecraft:gilded_blackstone", None),                       # 9
+        ("minecraft:crying_obsidian", None),                         # 10
+    ]
+    blocks = {}
+    cx = cz = 7
+    # Suelo: damero de pizarra con vetas doradas y agrietadas.
+    for z in range(d):
+        for x in range(w):
+            if (x * 3 + z * 5) % 11 == 0:
+                blocks[(x, 0, z)] = 9
+            elif (x + z) % 4 == 0:
+                blocks[(x, 0, z)] = 4
+            else:
+                blocks[(x, 0, z)] = 1 if (x + z) % 2 == 0 else 2
+    # Muro perimetral de 3 de alto con las cuatro entradas abiertas.
+    for y in (1, 2, 3):
+        for x in range(w):
+            for z in range(d):
+                if not (x in (0, w - 1) or z in (0, d - 1)):
+                    continue
+                if (x == cx and z in (0, d - 1)) or (z == cz and x in (0, w - 1)):
+                    continue
+                blocks[(x, y, z)] = 4 if (x + z + y) % 5 == 0 else 2
+    # Esquinas: pilares de obsidiana que llora rematados con farol de almas.
+    for (px, pz) in ((1, 1), (1, d - 2), (w - 2, 1), (w - 2, d - 2)):
+        for y in (1, 2, 3):
+            blocks[(px, y, pz)] = 5
+        blocks[(px, 4, pz)] = 10
+        blocks[(px, 5, pz)] = 7
+    # Altar central 3x3 cincelado con arena de almas en el centro (invocacion).
+    for dz in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            blocks[(cx + dx, 1, cz + dz)] = 3
+    blocks[(cx, 1, cz)] = 6
+    # Braseros de fuego de almas en los lados del altar (sobre arena de almas).
+    for (bx, bz) in ((cx - 2, cz), (cx + 2, cz), (cx, cz - 2), (cx, cz + 2)):
+        blocks[(bx, 1, bz)] = 6
+        blocks[(bx, 2, bz)] = 8
+    return _structure_nbt(w, h, d, palette, blocks)
+
+
+def make_arena_madre_nbt():
+    """Guarida de La Madre (15x9x15): circo de basalto con anillo de magma.
+
+    El bloque de magma_block del centro es el punto de invocacion: Corazon
+    Silente en la mano sobre el magma despierta a La Madre de Cenizas.
+    """
+    w, h, d = 15, 9, 15
+    palette = [
+        ("minecraft:air", None),                                  # 0
+        ("minecraft:basalt", {"axis": "y"}),                      # 1
+        ("minecraft:smooth_basalt", None),                        # 2
+        ("minecraft:polished_basalt", {"axis": "y"}),             # 3
+        ("minecraft:blackstone", None),                           # 4
+        ("minecraft:magma_block", None),                          # 5
+        ("minecraft:soul_soil", None),                            # 6
+        ("minecraft:soul_lantern", {"hanging": "false", "waterlogged": "false"}),  # 7
+        ("minecraft:cracked_polished_blackstone_bricks", None),   # 8
+        ("minecraft:gilded_blackstone", None),                    # 9
+    ]
+    blocks = {}
+    cx = cz = 7
+    # Suelo de basalto con anillo de magma y ceniza.
+    for z in range(d):
+        for x in range(w):
+            dist = max(abs(x - cx), abs(z - cz))
+            if dist == 4:
+                blocks[(x, 0, z)] = 5 if (x + z) % 3 != 0 else 6
+            elif dist <= 1:
+                blocks[(x, 0, z)] = 2
+            elif (x * 3 + z) % 7 == 0:
+                blocks[(x, 0, z)] = 9
+            else:
+                blocks[(x, 0, z)] = 1 if (x + z) % 2 == 0 else 3
+    # Muros perimetrales de basalto, rotos, con entradas cardinales.
+    for y in (1, 2, 3):
+        for x in range(w):
+            for z in range(d):
+                if not (x in (0, w - 1) or z in (0, d - 1)):
+                    continue
+                if (x == cx and z in (0, d - 1)) or (z == cz and x in (0, w - 1)):
+                    continue
+                if (x * 5 + z * 3 + y * 7) % 9 == 0:
+                    continue
+                blocks[(x, y, z)] = 4 if (x + z + y) % 4 == 0 else 8
+    # Cuatro pilares de basalto pulido con farol de almas.
+    for (px, pz) in ((1, 1), (1, d - 2), (w - 2, 1), (w - 2, d - 2)):
+        for y in (1, 2, 3):
+            blocks[(px, y, pz)] = 3
+        blocks[(px, 4, pz)] = 7
+    # Altar central de ceniza con magma encima (invocacion).
+    for dz in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            blocks[(cx + dx, 1, cz + dz)] = 6
+    blocks[(cx, 1, cz)] = 5
+    return _structure_nbt(w, h, d, palette, blocks)
+
+
 def make_ruinas_ceniza_nbt():
     """Ruinas de Ceniza (7x5x7): muro roto con ofrenda de tierra de almas."""
     w, h, d = 7, 5, 7
@@ -1936,6 +2319,8 @@ def generate_structure():
         "pilar_ceniza.nbt": make_pilar_ceniza_nbt(),
         "altar_ruinas.nbt": make_altar_ruinas_nbt(),
         "pilar_ruinas.nbt": make_pilar_ruinas_nbt(),
+        "arena_celador.nbt": make_arena_celador_nbt(),
+        "arena_madre_cenizas.nbt": make_arena_madre_nbt(),
     }
     for name, data in built.items():
         path = os.path.join(STRUCT_DATA, name)

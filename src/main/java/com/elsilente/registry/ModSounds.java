@@ -32,6 +32,13 @@ public class ModSounds {
     public static final RegistryObject<SoundEvent> CAVE_DREAD = register("silente.cave_dread");
     public static final RegistryObject<SoundEvent> CLAWS = register("silente.claws");
 
+    // Jefes del reino de las sombras: El Celador y La Madre de Cenizas
+    public static final RegistryObject<SoundEvent> CELADOR_ROAR = register("silente.celador_roar");
+    public static final RegistryObject<SoundEvent> CELADOR_BREAK = register("silente.celador_break");
+    public static final RegistryObject<SoundEvent> MADRE_ROAR = register("silente.madre_roar");
+    public static final RegistryObject<SoundEvent> MADRE_SUMMON = register("silente.madre_summon");
+    public static final RegistryObject<SoundEvent> MADRE_ABSORB = register("silente.madre_absorb");
+
     private static RegistryObject<SoundEvent> register(String name) {
         return SOUNDS.register(name,
                 () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(ElSilenteMod.MODID, name)));

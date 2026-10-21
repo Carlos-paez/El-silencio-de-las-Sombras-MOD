@@ -40,6 +40,9 @@ public class ClientSetup {
         event.registerEntityRenderer(ModEntities.UMBRAL.get(), UmbralRenderer::new);
         // El Silente Verdadero comparte modelo/renderer con El Silente (§13).
         event.registerEntityRenderer(ModEntities.SILENTE_VERDADERO.get(), ElSilenteRenderer::new);
+        // Jefes del reino de las sombras (§17).
+        event.registerEntityRenderer(ModEntities.CELADOR.get(), CeladorRenderer::new);
+        event.registerEntityRenderer(ModEntities.MADRE_CENIZAS.get(), MadreCenizasRenderer::new);
     }
 
     @SubscribeEvent
@@ -54,5 +57,7 @@ public class ClientSetup {
         // ElSilenteGeoModel (GeckoLib, §12).
         event.registerLayerDefinition(SombraDebilModel.LAYER, SombraDebilModel::createBodyLayer);
         event.registerLayerDefinition(UmbralModel.LAYER, UmbralModel::createBodyLayer);
+        event.registerLayerDefinition(CeladorModel.LAYER, CeladorModel::createBodyLayer);
+        event.registerLayerDefinition(MadreCenizasModel.LAYER, MadreCenizasModel::createBodyLayer);
     }
 }

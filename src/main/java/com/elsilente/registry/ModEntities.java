@@ -1,7 +1,9 @@
 package com.elsilente.registry;
 
 import com.elsilente.ElSilenteMod;
+import com.elsilente.entity.CeladorEntity;
 import com.elsilente.entity.ElSilenteEntity;
+import com.elsilente.entity.MadreCenizasEntity;
 import com.elsilente.entity.SombraDebilEntity;
 import com.elsilente.entity.UmbralEntity;
 import net.minecraft.world.entity.EntityType;
@@ -51,6 +53,22 @@ public class ModEntities {
                     .clientTrackingRange(10)
                     .build("elsilente:silente_verdadero"));
 
+    /** El Celador: jefe del reino con mecanica de guardia/estupor. */
+    public static final RegistryObject<EntityType<CeladorEntity>> CELADOR = ENTITIES.register("celador",
+            () -> EntityType.Builder
+                    .of(CeladorEntity::new, MobCategory.MONSTER)
+                    .sized(0.9F, 2.6F)
+                    .clientTrackingRange(10)
+                    .build("elsilente:celador"));
+
+    /** La Madre de Cenizas: jefa invocadora que se cura de sus sombras. */
+    public static final RegistryObject<EntityType<MadreCenizasEntity>> MADRE_CENIZAS = ENTITIES.register("madre_cenizas",
+            () -> EntityType.Builder
+                    .of(MadreCenizasEntity::new, MobCategory.MONSTER)
+                    .sized(0.9F, 2.4F)
+                    .clientTrackingRange(10)
+                    .build("elsilente:madre_cenizas"));
+
     public static void register(IEventBus bus) {
         ENTITIES.register(bus);
     }
@@ -60,6 +78,8 @@ public class ModEntities {
         event.put(SOMBRA_DEBIL.get(), SombraDebilEntity.createAttributes().build());
         event.put(UMBRAL.get(), UmbralEntity.createAttributes().build());
         event.put(SILENTE_VERDADERO.get(), ElSilenteEntity.createRealmAttributes().build());
+        event.put(CELADOR.get(), CeladorEntity.createAttributes().build());
+        event.put(MADRE_CENIZAS.get(), MadreCenizasEntity.createAttributes().build());
     }
 
     public static void registerSpawnPlacements() {
@@ -94,5 +114,14 @@ public class ModEntities {
                     return level.getLevel().getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(),
                             12.0D, false) == null;
                 });
+        // Jefes del reino: jamas naturales; solo invocacion, huevo o comando.
+        SpawnPlacements.register(CELADOR.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, spawnType, pos, random) -> spawnType != MobSpawnType.NATURAL);
+        SpawnPlacements.register(MADRE_CENIZAS.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, spawnType, pos, random) -> spawnType != MobSpawnType.NATURAL);
     }
 }

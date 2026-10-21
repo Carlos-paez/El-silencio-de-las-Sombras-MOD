@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 20261020,
+    "separation": 12,
+    "spacing": 40
+  },
+  "structures": [
+    {
+      "structure": "elsilente:arena_celador",
+      "weight": 1
+    },
+    {
+      "structure": "elsilente:arena_madre_cenizas",
+      "weight": 1
+    }
+  ]
+}

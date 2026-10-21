@@ -1,6 +1,6 @@
 # 🌑 Propuestas de mejora — El Silente de las Sombras
 
-> **Estado:** TODO IMPLEMENTADO (§1–§14). La ronda 2 cerró con §12 GeckoLib 4
+> **Estado:** TODO IMPLEMENTADO (§1–§17). La ronda 2 cerró con §12 GeckoLib 4
 > (modelo geo + animaciones de El Silente y capa emisiva de ojos sobre GeckoLib)
 > y §13 Reino de sombras (dimensión propia + Grieta del Umbral + Silente
 > Verdadero como fuente de Corazones). Complementa a `DISENO.md` (Fases 1 y 2). Stack actual:
@@ -386,3 +386,41 @@ Objetivo: que cruzar la Grieta valga la pena más allá de farmear Corazones.
 - [x] **Advancement** `rey_silente` (idea 10), concedido por código.
 - [x] Config nueva en `endgame`: `realmAshStorm`, `realmAshStormPeriodTicks`,
       `realmPressureRadius`.
+
+**§17 Jefes del reino: El Celador y La Madre de Cenizas**
+Objetivo: dos peleas de jefe opuestas entre sí y coherentes con la ceniza, sin
+tocar el portal (la Grieta sigue siendo cosa del Umbral).
+
+- [x] **El Celador** (`CeladorEntity`, 450 HP): guardián encorazado con
+      **guardia** (120 puntos, −70 % de daño mientras dura). Cada golpe la gasta;
+      al agotarse entra en **estupor** 80 ticks (daño pleno, ×1,5 en Fase 2) y al
+      salir recarga al 60 %. Embestida en línea recta y, al 25 %, rugido + onda
+      de ceniza (daño + empuje + Oscuridad).
+- [x] **La Madre de Cenizas** (`MadreCenizasEntity`, 420 HP): invocadora que se
+      **cura con cada Sombra Débil viva** (4 HP por sombra a ≤16 b cada 2 s). Sus
+      sombras llevan la marca `ElSilenteMadreAdd`: son mortales con cualquier
+      arma y no se disipan por luz (las salvajes siguen pidiendo el Símbolo). Al
+      50 % **absorbe** sus sombras (10 HP cada una) y baja a cuerpo a cuerpo con
+      slam de área; al 30 % invoca **dos El Silentes** y desata la ceniza.
+- [x] **Arenas de worldgen** (`arena_celador`, `arena_madre_cenizas`): dos
+      `jigsaw` del reino (structure_set `reino_arenas`, spacing 40 / separation
+      12) con el altar de invocación en el centro: `soul_sand` para El Celador y
+      `magma_block` para La Madre.
+- [x] **Invocación** (`BossInvocationHandler`): Corazón Silente en la mano sobre
+      el altar, dentro del reino; consume el corazón (salvo creativo) y se bloquea
+      si ya hay un jefe del reino a <96 b. Nunca aparecen de forma natural
+      (`SpawnPlacements` anti-NATURAL) y **nunca** se desvanecen.
+- [x] **Drops** con loot table propia: `nucleo_celador` y `corona_cenizas`
+      (trofeos con flavor) + oro, huesos, lágrimas de ghast e incienso.
+- [x] **Sello del Umbral** (`SelloUmbralItem`): artefacto final pasivo al derrotar
+      a los DOS jefes (advancement `sello_umbral` concedido por código,
+      idempotente). Mientras se lleva: pulso de Fuerza + Resistencia cada 5 s y
+      disipa la Oscuridad. No abre ningún portal.
+- [x] **Advances** `derrota_celador`, `derrota_madre_cenizas` y `sello_umbral`;
+      **sonidos** propios (rugidos, quiebre de guardia, invocación y absorción),
+      texturas de entidad/item y NBT de arenas generados por
+      `scripts/generate_assets.py`.
+- [x] Modelos `HumanoidModel` (sin GeckoLib): `CeladorModel` y
+      `MadreCenizasModel`, con atlas 64×64 documentado y alineado con el script.
+- [x] Config nueva en `endgame`: `realmBossesEnabled`, `realmBossesHealthScale`.
+- [x] `ReinoHandler` no abre la Grieta con estos jefes (solo `UmbralEntity`).

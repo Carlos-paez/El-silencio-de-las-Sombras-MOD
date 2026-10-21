@@ -67,6 +67,10 @@ public final class ElSilenteConfig {
         public final ForgeConfigSpec.IntValue realmAshStormPeriodTicks;
         public final ForgeConfigSpec.IntValue realmPressureRadius;
 
+        // --- Jefes del reino: El Celador y La Madre de Cenizas (§17) ---
+        public final ForgeConfigSpec.BooleanValue realmBossesEnabled;
+        public final ForgeConfigSpec.DoubleValue realmBossesHealthScale;
+
         // --- Eventos de noche (NightEventsHandler) ---
         public final ForgeConfigSpec.BooleanValue nightEventsEnabled;
         public final ForgeConfigSpec.IntValue harvestNightPeriodDays;
@@ -177,6 +181,14 @@ public final class ElSilenteConfig {
             realmPressureRadius = builder
                     .comment("Distancia (bloques) a la Grieta a partir de la cual la ceniza aprieta de verdad (mas tormentas y jefes).")
                     .defineInRange("realmPressureRadius", 256, 32, 2048);
+
+            realmBossesEnabled = builder
+                    .comment("Permite invocar a El Celador y a La Madre de Cenizas en el reino",
+                            "(Corazon Silente en la mano sobre soul_sand/soul_soil o magma_block).")
+                    .define("realmBossesEnabled", true);
+            realmBossesHealthScale = builder
+                    .comment("Multiplicador de la vida maxima de los dos jefes del reino (1.0 = base).")
+                    .defineInRange("realmBossesHealthScale", 1.0D, 0.25D, 10.0D);
 
             builder.pop();
         }

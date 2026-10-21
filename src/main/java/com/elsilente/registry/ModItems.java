@@ -11,7 +11,9 @@ import com.elsilente.item.GuadanaSegadorItem;
 import com.elsilente.item.IncensoCalmaItem;
 import com.elsilente.item.LamparaPenitenteItem;
 import com.elsilente.item.PergaminoRetornoItem;
+import com.elsilente.item.SelloUmbralItem;
 import com.elsilente.item.SimboloAlbaItem;
+import com.elsilente.item.TrofeoJefeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.common.ForgeSpawnEggItem;
@@ -105,6 +107,28 @@ public class ModItems {
     /** Corazon Verdadero: trofeo del Rey Silente; al consumirlo da vigor duradero. */
     public static final RegistryObject<Item> CORAZON_VERDADERO = ITEMS.register("corazon_verdadero",
             () -> new CorazonVerdaderoItem(new Item.Properties()));
+
+    // Jefes del reino de las sombras: El Celador y La Madre de Cenizas (§17)
+
+    /** Huevo del Celador (solo invocacion/comando; jamas natural). */
+    public static final RegistryObject<Item> CELADOR_SPAWN_EGG = ITEMS.register("celador_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> ModEntities.CELADOR.get(), 0x3A2A2A, 0xC0392B, new Item.Properties()));
+
+    /** Huevo de La Madre de Cenizas (solo invocacion/comando; jamas natural). */
+    public static final RegistryObject<Item> MADRE_CENIZAS_SPAWN_EGG = ITEMS.register("madre_cenizas_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> ModEntities.MADRE_CENIZAS.get(), 0x1A0E2E, 0x8E44AD, new Item.Properties()));
+
+    /** Nucleo del Celador: drop del jefe; reliquia de su guardia rota. */
+    public static final RegistryObject<Item> NUCLEO_CELADOR = ITEMS.register("nucleo_celador",
+            () -> new TrofeoJefeItem(new Item.Properties(), "elsilente.tooltip.nucleo"));
+
+    /** Corona de Cenizas: drop de la jefa; reliquia de su reinado de ceniza. */
+    public static final RegistryObject<Item> CORONA_CENIZAS = ITEMS.register("corona_cenizas",
+            () -> new TrofeoJefeItem(new Item.Properties().stacksTo(1), "elsilente.tooltip.corona"));
+
+    /** Sello del Umbral: artefacto final al derrotar a ambos jefes del reino. */
+    public static final RegistryObject<Item> SELLO_UMBRAL = ITEMS.register("sello_umbral",
+            () -> new SelloUmbralItem(new Item.Properties().stacksTo(1)));
 
     public static void register(IEventBus bus) {
         ITEMS.register(bus);

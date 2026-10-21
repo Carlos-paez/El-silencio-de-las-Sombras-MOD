@@ -117,6 +117,21 @@ logras arrancarle al silencio.
   un **diario** que explica cómo sobrevivir.
 - Llévate una **Brújula de Ceniza** (señala la salida) y algún **Pergamino de
   Retorno** (vuelve de golpe al punto de entrada).
+- **Los dos señores de la ceniza (§17)**: el reino esconde dos arenas. En la
+  **Arena del Celador** (pizarra y fuego de almas) invócalo con un Corazón
+  Silente sobre la **arena de almas** del altar; en la **Guarida de la Madre**
+  (basalto y magma) hazlo sobre el **bloque de magma**. No aparecen de forma
+  natural y **no se van nunca**: o los matas o te matan.
+- **El Celador** (450 HP) lleva **guardia**: mientras la tenga recibe un 70 %
+  menos de daño y cada golpe se la gasta. Cuando se rompe queda **aturdido**
+  unos 4 s y ahí es de cristal. Busca la ventana, no machaques.
+- **La Madre de Cenizas** (420 HP) se **cura con cada Sombra Débil viva** cerca:
+  si la dejas rodeada de adds, no baja. Al 50 % las **absorbe** y baja a cuerpo
+  a cuerpo; al 30 % invoca **dos El Silentes**. Mata los adds primero: las
+  Sombras que ella invoca son **mortales con cualquier arma** (las salvajes del
+  reino siguen necesitando el Símbolo del Alba).
+- **Sello del Umbral**: derrota a **los dos** y recibirás el sello, un talismán
+  pasivo que da Fuerza y Resistencia y disipa la Oscuridad mientras lo lleves.
 
 ---
 
@@ -234,6 +249,18 @@ logras arrancarle al silencio.
   nocturna (10 min)**, **resistencia (3 min)** y **regeneración**.
 - Solo lo suelta el **Rey Silente**.
 
+### Núcleo del Celador (`elsilente:nucleo_celador`) — trofeo del Celador
+- Reliquia de su guardia rota. Solo la suelta **El Celador** al morir a tus manos.
+
+### Corona de Cenizas (`elsilente:corona_cenizas`) — trofeo de La Madre
+- La corona de quien reinó sobre la ceniza. Solo la suelta **La Madre de Cenizas**.
+
+### Sello del Umbral (`elsilente:sello_umbral`) — artefacto final del reino
+- **Pasivo**: mientras lo lleves en el inventario, pulso de **Fuerza** y
+  **Resistencia**, y la **Oscuridad** no prende en ti.
+- Se obtiene al derrotar a **los dos jefes del reino**. No abre ningún portal:
+  es recompensa pura.
+
 ---
 
 ## 👹 Entidades
@@ -244,6 +271,8 @@ logras arrancarle al silencio.
 | **El Silente** | 80 HP | 0,34 | 10 | STALK (ojos blancos): inmóvil, apaga luces, abre puertas, vigila tu cama, se disuelve con mirada/luz/agua. CHASE (ojos rojos): grita y caza sin retroceso. Geckolib: flota, camina encorvado y zarpa. |
 | **Silente Verdadero** | 120 HP | 0,36 | 14 | Solo nace en el **Reino de las Sombras**. Suelta **2 Corazones Silente**. En su reino la **mirada no lo disuelve**; aparece también con las **tormentas de ceniza**. |
 | **Rey Silente** | 200 HP | 0,38 | 18 | **Jefe del reino** (barra de jefe). Se invoca con **obsidiana llorona + Corazón Silente** o surge, rara vez, de la tormenta lejos de la salida. Suelta el **Corazón Verdadero**. |
+| **El Celador** | 450 HP | 0,26 → 0,34 (rage) | 14 (+embestida 10) | **Jefe del reino** (guardia). Guardia intacta: −70 % de daño; cada golpe la gasta y al romperse queda **aturdido** ~4 s (×1,5 de daño en Fase 2). Embestida telegrafiada; al 25 % rugido y onda de ceniza. |
+| **La Madre de Cenizas** | 420 HP | 0,28 | 11 (+slam 6 en área) | **Jefa del reino** (invocadora). Se cura **4 HP por Sombra Débil** viva a ≤16 b. Al 50 % absorbe sus sombras y baja a cuerpo a cuerpo; al 30 % invoca **dos El Silentes**. Slam con Oscuridad en Fase 2. |
 | **El Umbral** | 300 HP | 0,30 → 0,38 (rage) | 12 (+slam 6 en área) | Jefe invocable. Fase 1: invoca Sombras. Fase 2 (≤50 %): invoca El Silente, +10 % de daño, slam telegrado. Rage (<25 %): rugido y slam cada 5 s. Nunca se desvanece. |
 
 ---
@@ -299,6 +328,9 @@ logras arrancarle al silencio.
 | Cruzaste el Umbral | Entrar al Reino de las Sombras |
 | Le arrancaste su Corazón | Derrotar a un Silente Verdadero en su reino |
 | El Rey Silente | Derrotar al jefe del reino |
+| Quiebra su guardia | Derrotar a **El Celador** rompiendo su guardia |
+| Corta sus sombras | Derrotar a **La Madre de Cenizas** (mejor sin dejarla alimentarse) |
+| El Sello del Umbral | Derrotar a **los dos jefes del reino** y reclamar su sello |
 
 ---
 
@@ -329,6 +361,8 @@ logras arrancarle al silencio.
 | `endgame.realmAshStorm` | `true` | Tormentas de ceniza en el reino |
 | `endgame.realmAshStormPeriodTicks` | `3600` | Periodo base entre tormentas (ticks) |
 | `endgame.realmPressureRadius` | `256` | Distancia a la Grieta donde la ceniza aprieta |
+| `endgame.realmBossesEnabled` | `true` | Permite invocar a los jefes del reino |
+| `endgame.realmBossesHealthScale` | `1.0` | Multiplicador de vida de El Celador y La Madre |
 
 ---
 
@@ -345,6 +379,9 @@ logras arrancarle al silencio.
 /summon elsilente:sombra_debil ~ ~ ~
 /summon elsilente:el_silente ~ ~ ~
 /summon elsilente:umbral ~ ~ ~
+/summon elsilente:celador ~ ~ ~
+/summon elsilente:madre_cenizas ~ ~ ~
+/give @s elsilente:sello_umbral
 /execute in elsilente:reino_sombras run tp @p 0 100 0
 ```
 

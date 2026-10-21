@@ -1,0 +1,28 @@
+{
+  "parent": "elsilente:reino_sombras",
+  "display": {
+    "icon": { "item": "elsilente:corona_cenizas" },
+    "title": { "translate": "advancements.elsilente.derrota_madre_cenizas.title" },
+    "description": { "translate": "advancements.elsilente.derrota_madre_cenizas.description" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "derrotado": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": { "type": "elsilente:madre_cenizas" }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [ [ "derrotado" ] ],
+  "sends_telemetry_event": true
+}
