@@ -1,5 +1,6 @@
 package com.elsilente.item;
 
+import com.elsilente.ElSilenteMod;
 import com.elsilente.entity.ElSilenteEntity;
 import com.elsilente.event.PresenceHandler;
 import com.elsilente.registry.ModSounds;
@@ -16,6 +17,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
@@ -34,6 +39,7 @@ import java.util.UUID;
  * Enfriamiento de 5 min por jugador. Sigue siendo el ingrediente del ritual
  * y la recarga del Simbolo del Alba.
  */
+@Mod.EventBusSubscriber(modid = ElSilenteMod.MODID)
 public class CorazonSilenteItem extends Item {
 
     /** Curacion por uso (3 corazones = 6 HP). */
@@ -104,5 +110,17 @@ public class CorazonSilenteItem extends Item {
                 .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         tooltip.add(Component.translatable("elsilente.tooltip.corazon.cost")
                 .withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    /** Descarta el enfriamiento del Corazon al cerrar sesion. */
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        NEXT_USE.remove(event.getEntity().getUUID());
+    }
+
+    /** Vacia los enfriamientos del Corazon al parar el servidor. */
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent event) {
+        NEXT_USE.clear();
     }
 }

@@ -20,6 +20,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.PortalInfo;
+import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.ITeleporter;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -200,8 +201,9 @@ public final class ReinoHandler {
      *      obsidiana para que nunca haya vacio bajo los pies.
      */
     private static BlockPos safeLanding(ServerLevel level, int x, int z) {
-        // Fuerza la generacion del chunk de destino (el heightmap lo exige).
-        level.getChunk(x >> 4, z >> 4);
+        // Carga el chunk sin forzar su generacion si ya existe; solo si falta
+        // se fuerza (el heightmap lo exige) — evita tirones al teletransportar.
+        ensureChunkLoaded(level, x, z);
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
         return ensureFloor(level, new BlockPos(x, y, z));
     }
@@ -212,7 +214,7 @@ public final class ReinoHandler {
      * heightmap ya generado. En ambos casos garantiza suelo bajo los pies.
      */
     private static BlockPos safeReturnLanding(ServerLevel level, int x, int savedY, int z) {
-        level.getChunk(x >> 4, z >> 4);
+        ensureChunkLoaded(level, x, z);
         for (int dy = 0; dy <= 4; dy++) {
             for (int sign = 1; sign >= -1; sign -= 2) {
                 BlockPos candidate = new BlockPos(x, savedY + dy * sign, z);
@@ -223,6 +225,13 @@ public final class ReinoHandler {
         }
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
         return ensureFloor(level, new BlockPos(x, y, z));
+    }
+
+    /** Carga el chunk de destino sin forzar generacion sincrona salvo que haga falta. */
+    private static void ensureChunkLoaded(ServerLevel level, int x, int z) {
+        if (level.getChunkSource().getChunk(x >> 4, z >> 4, ChunkStatus.FULL, false) == null) {
+            level.getChunk(x >> 4, z >> 4);
+        }
     }
 
     /** ¿Hay dos bloques libres con suelo solido debajo en esta columna? */

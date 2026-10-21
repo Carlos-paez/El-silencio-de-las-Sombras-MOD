@@ -33,7 +33,8 @@ public class SpawnAudit {
     private static void audit(Registry<Biome> biomes, EntityType<?> type, String nombre, String archivo) {
         int total = 0;
         int conSpawn = 0;
-        int peso = 0;
+        int pesoTotal = 0;
+        int pesoMax = 0;
         int reportados = 0;
 
         for (Biome biome : biomes) {
@@ -49,7 +50,10 @@ public class SpawnAudit {
                 continue;
             }
             conSpawn++;
-            peso = pesoBioma;
+            // Acumulamos peso total y maximo: con solo guardar el ultimo bioma
+            // el resumen final no reflejaba el spawn real.
+            pesoTotal += pesoBioma;
+            pesoMax = Math.max(pesoMax, pesoBioma);
             if (reportados < MAX_REPORTES) {
                 ElSilenteMod.LOGGER.info("[El Silente] Spawn natural de {} activo en {} (peso {})",
                         nombre, biomes.getKey(biome), pesoBioma);
@@ -61,8 +65,8 @@ public class SpawnAudit {
             ElSilenteMod.LOGGER.warn("[El Silente] Spawn natural de {} NO activo (revisa "
                     + "data/elsilente/forge/biome_modifier/{}).", nombre, archivo);
         } else {
-            ElSilenteMod.LOGGER.info("[El Silente] Spawn natural de {} en {}/{} biomas, peso {} por intento",
-                    nombre, conSpawn, total, peso);
+            ElSilenteMod.LOGGER.info("[El Silente] Spawn natural de {} en {}/{} biomas, peso medio {} y maximo {} por bioma",
+                    nombre, conSpawn, total, pesoTotal / conSpawn, pesoMax);
         }
     }
 }

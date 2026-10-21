@@ -15,7 +15,7 @@
       "sound": "minecraft:ambient.cave",
       "block_search_extent": 8
     },
-    "ambient_sound": "minecraft:ambient.forest.loop"
+    "ambient_sound": "minecraft:ambient.soul_sand_valley.loop"
   },
   "carvers": {},
   "features": [

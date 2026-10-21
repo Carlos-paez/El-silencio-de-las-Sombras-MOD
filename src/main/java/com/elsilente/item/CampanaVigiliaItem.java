@@ -21,6 +21,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import javax.annotation.Nullable;
@@ -133,5 +136,17 @@ public class CampanaVigiliaItem extends Item {
                 .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         tooltip.add(Component.translatable("elsilente.tooltip.campana.cost")
                 .withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    /** Descarta el enfriamiento del toque al cerrar sesion. */
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        NEXT_RING.remove(event.getEntity().getUUID());
+    }
+
+    /** Vacia los enfriamientos del toque al parar el servidor. */
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent event) {
+        NEXT_RING.clear();
     }
 }

@@ -73,13 +73,13 @@ public final class ReySilenteHandler {
             return;
         }
 
-        if (!player.getAbilities().invulnerable) {
-            player.getItemInHand(InteractionHand.MAIN_HAND).shrink(1);
-        }
         BlockPos spawnPos = findBossSpot(server, event.getPos());
         ElSilenteEntity boss = spawnBoss(server, spawnPos, player);
         if (boss == null) {
             return;
+        }
+        if (!player.getAbilities().invulnerable) {
+            player.getItemInHand(InteractionHand.MAIN_HAND).shrink(1);
         }
         event.setCanceled(true);
     }

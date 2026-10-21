@@ -147,6 +147,11 @@ public class GuadanaSegadorItem extends SwordItem {
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         boolean success = super.hurtEnemy(stack, target, attacker);
 
+        // Solo en servidor: el cliente no aplica efectos ni daño adicional.
+        if (attacker.level().isClientSide) {
+            return success;
+        }
+
         // Oscuridad 5 segundos (100 ticks).
         target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0));
 

@@ -42,6 +42,9 @@ public class TrofeoUmbralBlock extends Block implements EntityBlock {
     @Override
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
         super.onPlace(state, level, pos, oldState, isMoving);
+        if (level.isClientSide) {
+            return;
+        }
         if (!state.is(oldState.getBlock())) {
             TrofeoUmbralBlockEntity.track(level, pos);
         }
@@ -49,7 +52,7 @@ public class TrofeoUmbralBlock extends Block implements EntityBlock {
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock())) {
+        if (!level.isClientSide && !state.is(newState.getBlock())) {
             TrofeoUmbralBlockEntity.untrack(level, pos);
         }
         super.onRemove(state, level, pos, newState, movedByPiston);

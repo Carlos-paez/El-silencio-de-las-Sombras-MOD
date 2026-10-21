@@ -88,9 +88,25 @@ public final class SaltBarrier {
         double px = pos.getX() + 0.5D;
         double py = pos.getY() + 0.5D;
         double pz = pos.getZ() + 0.5D;
+        // Radio maximo posible (consagrada o no): sirve de filtro barato antes
+        // de tocar el nivel, que es lo caro por cada intento de spawn.
+        double maxRadiusSq = Math.max(baseRadius, circleRadius);
+        maxRadiusSq *= maxRadiusSq;
 
         List<BlockPos> stale = null;
         for (BlockPos salt : data.positions()) {
+            // 1) Filtro barato: distancia de plano y vertical, sin leer el nivel.
+            double dy = Math.abs(py - (salt.getY() + 0.5D));
+            if (dy > VERTICAL) {
+                continue;
+            }
+            double dx = px - (salt.getX() + 0.5D);
+            double dz = pz - (salt.getZ() + 0.5D);
+            double distSq = dx * dx + dz * dz;
+            if (distSq > maxRadiusSq) {
+                continue;
+            }
+            // 2) Solo quien supera el filtro paga el lookup de chunk y bloque.
             if (!level.isLoaded(salt)) {
                 continue;
             }
@@ -103,14 +119,9 @@ public final class SaltBarrier {
                 stale.add(salt);
                 continue;
             }
-            double dy = Math.abs(py - (salt.getY() + 0.5D));
-            if (dy > VERTICAL) {
-                continue;
-            }
-            double dx = px - (salt.getX() + 0.5D);
-            double dz = pz - (salt.getZ() + 0.5D);
+            // 3) Comprobacion precisa con el radio real de esta sal.
             double radius = data.isConsecrated(salt) ? circleRadius : baseRadius;
-            if (dx * dx + dz * dz <= radius * radius) {
+            if (distSq <= radius * radius) {
                 purgeAll(data, stale);
                 return true;
             }

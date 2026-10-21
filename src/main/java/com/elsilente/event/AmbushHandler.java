@@ -117,12 +117,9 @@ public class AmbushHandler {
                 continue;
             }
 
-            boolean night = level.isNight();
+            // findDarkSpot ya exige oscuridad (luz <= 4): no hace falta repetirlo aqui.
             BlockPos pos = Spawns.findDarkSpot(level, player, 8, 12, 40, true);
             if (pos == null) {
-                continue;
-            }
-            if (!night && level.getMaxLocalRawBrightness(pos) > 4) {
                 continue;
             }
 

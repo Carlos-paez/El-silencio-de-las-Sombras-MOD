@@ -17,6 +17,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -45,6 +47,18 @@ public final class AshStormHandler {
     private static final float BOSS_CHANCE = 0.18F;
 
     private AshStormHandler() {
+    }
+
+    /** Descarta el reloj de tormenta de un jugador al cerrar sesion. */
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        NEXT_STORM.remove(event.getEntity().getUUID());
+    }
+
+    /** Vacia los relojes de tormenta al parar el servidor. */
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent event) {
+        NEXT_STORM.clear();
     }
 
     @SubscribeEvent

@@ -10,6 +10,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -37,23 +39,26 @@ public class AmuletHandler {
         if (player.level().isClientSide) {
             return;
         }
-        if (!hasAmulet(player)) {
-            TIMERS.remove(player.getUUID());
-            return;
-        }
-
-        Integer timer = TIMERS.get(player.getUUID());
+        UUID id = player.getUUID();
+        Integer timer = TIMERS.get(id);
         if (timer == null) {
             timer = 20;
         }
         if (--timer > 0) {
-            TIMERS.put(player.getUUID(), timer);
+            TIMERS.put(id, timer);
+            return;
+        }
+
+        // Ciclo vencido: solo entonces se escanea el inventario completo
+        // (antes era a 20 Hz por jugador). Sin amuleto se reposa 20 ticks.
+        if (!hasAmulet(player)) {
+            TIMERS.put(id, 20);
             return;
         }
 
         ElSilenteEntity nearest = findNearest(player);
         if (nearest == null) {
-            TIMERS.put(player.getUUID(), 40);
+            TIMERS.put(id, 40);
             return;
         }
 
@@ -82,9 +87,24 @@ public class AmuletHandler {
         ServerLevel level = (ServerLevel) player.level();
         level.playSound(null, nearest.blockPosition(), ModSounds.HEARTBEAT.get(),
                 SoundSource.HOSTILE, volume, pitch);
-        TIMERS.put(player.getUUID(), interval);
+        TIMERS.put(id, interval);
 
         trailHeartbeat(player);
+    }
+
+    /** Descarta los relojes del Amuleto al cerrar sesion. */
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        UUID id = event.getEntity().getUUID();
+        TIMERS.remove(id);
+        TRAIL_TIMERS.remove(id);
+    }
+
+    /** Vacia los relojes del Amuleto al parar el servidor. */
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent event) {
+        TIMERS.clear();
+        TRAIL_TIMERS.clear();
     }
 
     /**

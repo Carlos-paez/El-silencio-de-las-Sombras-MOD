@@ -1,5 +1,6 @@
 package com.elsilente.item;
 
+import com.elsilente.ElSilenteMod;
 import com.elsilente.entity.SombraDebilEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,6 +17,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
@@ -32,6 +37,7 @@ import java.util.UUID;
  * Destello activo (§14, clic derecho): con 15 s de enfriamiento empuja con
  * fuerza todas las Sombras a 12 bloques con un fogonazo de luz.
  */
+@Mod.EventBusSubscriber(modid = ElSilenteMod.MODID)
 public class LamparaPenitenteItem extends Item {
 
     private static final double RADIO = 8.0D;
@@ -124,5 +130,17 @@ public class LamparaPenitenteItem extends Item {
                 .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         tooltip.add(Component.translatable("elsilente.tooltip.lampara.flash")
                 .withStyle(ChatFormatting.DARK_AQUA));
+    }
+
+    /** Descarta el enfriamiento del destello al cerrar sesion. */
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        NEXT_FLASH.remove(event.getEntity().getUUID());
+    }
+
+    /** Vacia los enfriamientos del destello al parar el servidor. */
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent event) {
+        NEXT_FLASH.clear();
     }
 }
