@@ -4,9 +4,9 @@
   "spawners": [
     {
       "type": "elsilente:sombra_debil",
-      "weight": 110,
+      "weight": 180,
       "minCount": 1,
-      "maxCount": 3
+      "maxCount": 4
     }
   ]
 }

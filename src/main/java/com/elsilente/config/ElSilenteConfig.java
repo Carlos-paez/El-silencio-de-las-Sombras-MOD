@@ -129,8 +129,8 @@ public final class ElSilenteConfig {
             builder.push("spawns");
 
             maxShadowsPerPlayer = builder
-                    .comment("Maximo de Sombras Debiles vivas por jugador.")
-                    .defineInRange("maxShadowsPerPlayer", 6, 1, 24);
+                    .comment("Maximo de Sombras Debiles vivas por jugador (cupo de spawn natural).")
+                    .defineInRange("maxShadowsPerPlayer", 10, 1, 24);
 
             builder.pop();
             builder.push("presence");
