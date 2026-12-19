@@ -1,5 +1,8 @@
 package com.elsilente.entity;
 
+import com.elsilente.config.ElSilenteConfig;
+import com.elsilente.network.ModNetwork;
+import com.elsilente.network.NightmareFlashPacket;
 import com.elsilente.registry.ModEntities;
 import com.elsilente.registry.ModSounds;
 import net.minecraft.core.BlockPos;
@@ -8,6 +11,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -23,7 +27,15 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.TorchBlock;
+import net.minecraft.world.level.block.WallTorchBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.network.PacketDistributor;
 
 import java.util.List;
 
@@ -56,6 +68,7 @@ public class UmbralEntity extends Monster {
     private int slamCooldown = 100;
     private int slamWindup = 0;
     private boolean enraged = false;
+    private boolean darknessRageDone = false;
 
     /** Radio del slam (bloques). */
     private static final double SLAM_RADIUS = 5.0D;
@@ -88,6 +101,7 @@ public class UmbralEntity extends Monster {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("PhaseTwoRoared", this.phaseTwoRoared);
         tag.putBoolean("Enraged", this.enraged);
+        tag.putBoolean("DarknessRageDone", this.darknessRageDone);
     }
 
     @Override
@@ -95,6 +109,7 @@ public class UmbralEntity extends Monster {
         super.readAdditionalSaveData(tag);
         this.phaseTwoRoared = tag.getBoolean("PhaseTwoRoared");
         this.enraged = tag.getBoolean("Enraged");
+        this.darknessRageDone = tag.getBoolean("DarknessRageDone");
         if (this.enraged) {
             this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.38D);
         }
@@ -154,12 +169,22 @@ public class UmbralEntity extends Monster {
 
     private void tickSlam() {
         if (this.slamWindup > 0) {
-            // Aviso: almas subiendo alrededor del jefe durante el cargado.
+            // Aviso: almas subiendo y circulo en el suelo durante el cargado.
             if (--this.slamWindup == 0) {
                 slamStrike();
             } else if (this.level() instanceof ServerLevel server && this.slamWindup % 3 == 0) {
                 server.sendParticles(ParticleTypes.SOUL, this.getX(), this.getY() + 0.2D,
                         this.getZ(), 6, 1.2D, 0.6D, 1.2D, 0.02D);
+                if (ElSilenteConfig.COMMON.umbralTelegraphEnabled.get()) {
+                    // Circulo de telegráfico en el radio real del slam.
+                    for (int i = 0; i < 16; i++) {
+                        double a = (Math.PI * 2.0D) * i / 16.0D;
+                        double px = this.getX() + Math.cos(a) * SLAM_RADIUS;
+                        double pz = this.getZ() + Math.sin(a) * SLAM_RADIUS;
+                        server.sendParticles(ParticleTypes.ASH, px, this.getY() + 0.1D, pz,
+                                1, 0.02D, 0.0D, 0.02D, 0.0D);
+                    }
+                }
             }
             return;
         }
@@ -178,6 +203,10 @@ public class UmbralEntity extends Monster {
         if (this.level() instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.SOUL, this.getX(), this.getY() + 0.3D,
                     this.getZ(), 16, 1.4D, 0.8D, 1.4D, 0.03D);
+            if (ElSilenteConfig.COMMON.umbralTelegraphEnabled.get()) {
+                server.sendParticles(ParticleTypes.SMOKE, this.getX(), this.getY() + 0.1D, this.getZ(),
+                        30, SLAM_RADIUS * 0.6D, 0.1D, SLAM_RADIUS * 0.6D, 0.01D);
+            }
         }
     }
 
@@ -225,6 +254,47 @@ public class UmbralEntity extends Monster {
             server.sendParticles(ParticleTypes.CRIMSON_SPORE, this.getX(), this.getY() + 1.0D,
                     this.getZ(), 40, 0.6D, 1.0D, 0.6D, 0.03D);
         }
+        // Desesperacion (una vez): apaga luces cercanas y ciega la sala un instante.
+        if (!this.darknessRageDone && ElSilenteConfig.COMMON.umbralDarknessRageEnabled.get()) {
+            this.darknessRageDone = true;
+            snuffNearbyLights(10);
+            for (Player player : this.level().getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(16.0D))) {
+                if (player instanceof ServerPlayer sp) {
+                    ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new NightmareFlashPacket(25));
+                }
+            }
+            this.level().playSound(null, this.blockPosition(), ModSounds.STALK_SILENCE.get(),
+                    SoundSource.HOSTILE, 1.0F, 0.6F);
+        }
+    }
+
+    /** Apaga antorchas/linternas/velas/hogueras cercanas (radio en bloques). */
+    private void snuffNearbyLights(int radius) {
+        BlockPos origin = this.blockPosition();
+        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-radius, -3, -radius), origin.offset(radius, 3, radius))) {
+            BlockState state = this.level().getBlockState(pos);
+            BlockState snuffed = snuffedState(state);
+            if (snuffed != null) {
+                this.level().setBlock(pos, snuffed, 3);
+                this.level().playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 0.5F, 1.2F);
+                if (this.level() instanceof ServerLevel server) {
+                    server.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D,
+                            6, 0.1D, 0.1D, 0.1D, 0.01D);
+                }
+            }
+        }
+    }
+
+    private static BlockState snuffedState(BlockState state) {
+        if (state.getBlock() instanceof WallTorchBlock || state.getBlock() instanceof TorchBlock) {
+            return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        }
+        if ((state.getBlock() instanceof LanternBlock || state.getBlock() instanceof CandleBlock
+                || state.getBlock() instanceof CampfireBlock)
+                && state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT)) {
+            return state.setValue(BlockStateProperties.LIT, false);
+        }
+        return null;
     }
 
     private boolean isPhaseTwo() {

@@ -44,6 +44,8 @@ public final class ElSilenteConfig {
         // --- Presencia acumulativa (PresenceHandler + FX client) ---
         public final ForgeConfigSpec.BooleanValue presenceEnabled;
         public final ForgeConfigSpec.BooleanValue presenceHud;
+        public final ForgeConfigSpec.DoubleValue presenceFogIntensity;
+        public final ForgeConfigSpec.DoubleValue presenceHallucinationIntensity;
 
         // --- Pesadilla al dormir con Sombras cerca (DreamHandler) ---
         public final ForgeConfigSpec.BooleanValue nightmareEnabled;
@@ -70,6 +72,21 @@ public final class ElSilenteConfig {
         // --- Jefes del reino: El Celador y La Madre de Cenizas (§17) ---
         public final ForgeConfigSpec.BooleanValue realmBossesEnabled;
         public final ForgeConfigSpec.DoubleValue realmBossesHealthScale;
+
+        // --- Mejoras de comportamiento de mobs (Fase 0+) ---
+        public final ForgeConfigSpec.BooleanValue sombraMimicryEnabled;
+        public final ForgeConfigSpec.BooleanValue sombraLightDrainEnabled;
+        public final ForgeConfigSpec.BooleanValue sombraChorusEnabled;
+        public final ForgeConfigSpec.BooleanValue sombraEvolutionDecayEnabled;
+        public final ForgeConfigSpec.BooleanValue silenteNemesisSignatureEnabled;
+        public final ForgeConfigSpec.BooleanValue silenteSoundStealEnabled;
+        public final ForgeConfigSpec.BooleanValue silenteStareEscalationEnabled;
+        public final ForgeConfigSpec.BooleanValue umbralTelegraphEnabled;
+        public final ForgeConfigSpec.BooleanValue umbralDarknessRageEnabled;
+        public final ForgeConfigSpec.BooleanValue celadorCounterWindowEnabled;
+        public final ForgeConfigSpec.BooleanValue celadorAnchorPulseEnabled;
+        public final ForgeConfigSpec.BooleanValue madreTetherEnabled;
+        public final ForgeConfigSpec.BooleanValue madreInterruptibleAbsorbEnabled;
 
         // --- Eventos de noche (NightEventsHandler) ---
         public final ForgeConfigSpec.BooleanValue nightEventsEnabled;
@@ -129,6 +146,12 @@ public final class ElSilenteConfig {
             presenceHud = builder
                     .comment("Muestra un medidor discreto de presencia (0-100) encima de la barra rapida.")
                     .define("presenceHud", true);
+            presenceFogIntensity = builder
+                    .comment("Intensidad de la niebla por presencia (1.0 = normal, 0.0 = desactiva la niebla de presencia).")
+                    .defineInRange("presenceFogIntensity", 1.0D, 0.0D, 2.0D);
+            presenceHallucinationIntensity = builder
+                    .comment("Intensidad/frecuencia de alucinaciones visuales y sonoras (1.0 = normal, 0.0 = desactiva).")
+                    .defineInRange("presenceHallucinationIntensity", 1.0D, 0.0D, 2.0D);
 
             builder.pop();
             builder.push("defenses");
@@ -189,6 +212,53 @@ public final class ElSilenteConfig {
             realmBossesHealthScale = builder
                     .comment("Multiplicador de la vida maxima de los dos jefes del reino (1.0 = base).")
                     .defineInRange("realmBossesHealthScale", 1.0D, 0.25D, 10.0D);
+
+            builder.pop();
+            builder.push("mob_mechanics");
+
+            sombraMimicryEnabled = builder
+                    .comment("Las Sombras Debiles imitan sonidos cercanos de forma ocasional para desorientar.")
+                    .define("sombraMimicryEnabled", true);
+            sombraLightDrainEnabled = builder
+                    .comment("Las Sombras Debiles provocan un pulso breve de oscuridad cuando estan muy cerca de una luz del jugador.")
+                    .define("sombraLightDrainEnabled", true);
+            sombraChorusEnabled = builder
+                    .comment("Grupos de Sombras Debiles se coordinan con un coro que les da un breve impulso.")
+                    .define("sombraChorusEnabled", true);
+            sombraEvolutionDecayEnabled = builder
+                    .comment("La carga de evolucion de una Sombra Debil decae si se mantiene iluminada/alejada.")
+                    .define("sombraEvolutionDecayEnabled", true);
+
+            silenteNemesisSignatureEnabled = builder
+                    .comment("El Silente marcado (nemesis) usa una firma sonora/visual distintiva.")
+                    .define("silenteNemesisSignatureEnabled", true);
+            silenteSoundStealEnabled = builder
+                    .comment("Antes de revelarse, El Silente roba el sonido ambiente un instante (pulso de silencio).")
+                    .define("silenteSoundStealEnabled", true);
+            silenteStareEscalationEnabled = builder
+                    .comment("Mirar repetidamente al Silente en STALK lo vuelve mas agresivo en su reposicionamiento.")
+                    .define("silenteStareEscalationEnabled", true);
+
+            umbralTelegraphEnabled = builder
+                    .comment("El Umbral telegráfica su golpe de area (slam) con particulas y aviso sonoro.")
+                    .define("umbralTelegraphEnabled", true);
+            umbralDarknessRageEnabled = builder
+                    .comment("Al 25% de vida el Umbral desata una vez un pulso de oscuridad.")
+                    .define("umbralDarknessRageEnabled", true);
+
+            celadorCounterWindowEnabled = builder
+                    .comment("El Celador recibe mas castigo si lo golpean por detras o tras una embestida fallida.")
+                    .define("celadorCounterWindowEnabled", true);
+            celadorAnchorPulseEnabled = builder
+                    .comment("El Celador emite pulsos de ancla que premian quedarse quieto.")
+                    .define("celadorAnchorPulseEnabled", true);
+
+            madreTetherEnabled = builder
+                    .comment("La Madre de Cenizas muestra lazos visibles hacia las sombras que la curan; matarlas la aturde.")
+                    .define("madreTetherEnabled", true);
+            madreInterruptibleAbsorbEnabled = builder
+                    .comment("La absorcion de sombras de la Madre puede interrumpirse con dano suficiente.")
+                    .define("madreInterruptibleAbsorbEnabled", true);
 
             builder.pop();
         }

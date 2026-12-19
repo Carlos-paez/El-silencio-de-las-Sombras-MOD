@@ -5,6 +5,7 @@ import com.elsilente.block.TrofeoUmbralBlockEntity;
 import com.elsilente.config.ElSilenteConfig;
 import com.elsilente.event.AdvancementHandler;
 import com.elsilente.event.IncenseHandler;
+import com.elsilente.util.SaltBarrier;
 import com.elsilente.registry.ModEntities;
 import com.elsilente.registry.ModItems;
 import com.elsilente.registry.ModSounds;
@@ -104,6 +105,9 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
      */
     private boolean boss;
     private ServerBossEvent bossEvent;
+    /** Regla alterna del Rey: true = vulnerable solo si lo miras; false = solo si no lo miras. */
+    private boolean bossLookRule = true;
+    private int bossRuleTicks = 0;
 
     /**
      * Reaparecimientos diferidos de El Silente (tras un desvanecimiento o por el
@@ -111,9 +115,13 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
      * sesion del jugador o al parar el servidor.
      */
     private static final List<PendingSpawn> PENDING_SPAWNS = new ArrayList<>();
+    /** Maximo de reapareciones pendientes por jugador para evitar acumulacion. */
+    private static final int MAX_PENDING_PER_PLAYER = 1;
 
     /** Encola un reaparecimiento diferido de El Silente para un jugador. */
     public static void queuePendingSpawn(UUID playerId, long at) {
+        // Dedupe: solo la reaparicion mas proxima por jugador (evita cadenas).
+        PENDING_SPAWNS.removeIf(pending -> pending.playerId.equals(playerId));
         PENDING_SPAWNS.add(new PendingSpawn(playerId, at));
     }
 
@@ -146,6 +154,8 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
     }
 
     private int stareTicks;
+    private int stareStrikes;
+    private int stareCalmTicks;
     private int snuffSearchTimer = 40;
     private int whisperTimer = 200;
     private int chaseSoundTimer = 40;
@@ -157,6 +167,10 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
     private int openDoorCooldown = 0;
     /** Temporizador de busqueda de puertas para abrir (barato). */
     private int openDoorSearchTimer = 20;
+    /** Cooldown del "robo de sonido" previo al reveal. */
+    private int soundStealCooldown = 0;
+    /** Veces que este Silente (Verdadero/Rey) fue repelido por espejo (adaptacion). */
+    private int mirrorRepelCount = 0;
 
     public ElSilenteEntity(EntityType<? extends ElSilenteEntity> type, Level level) {
         super(type, level);
@@ -320,6 +334,9 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
         tag.putBoolean("Aggro", this.isAggro());
         tag.putBoolean("Marked", this.marked);
         tag.putBoolean("Boss", this.boss);
+        tag.putBoolean("BossLookRule", this.bossLookRule);
+        tag.putInt("BossRuleTicks", this.bossRuleTicks);
+        tag.putInt("MirrorRepelCount", this.mirrorRepelCount);
     }
 
     @Override
@@ -332,6 +349,9 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
         if (tag.getBoolean("Boss")) {
             this.setBoss(true);
         }
+        this.bossLookRule = tag.contains("BossLookRule") ? tag.getBoolean("BossLookRule") : true;
+        this.bossRuleTicks = tag.getInt("BossRuleTicks");
+        this.mirrorRepelCount = tag.getInt("MirrorRepelCount");
     }
 
     @Override
@@ -353,6 +373,9 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
         if (this.bossEvent != null) {
             this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
         }
+        if (this.boss) {
+            tickBossRule();
+        }
         if (this.isAggro()) {
             chaseTick();
         } else {
@@ -360,10 +383,38 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
         }
     }
 
+    private void tickBossRule() {
+        this.bossRuleTicks++;
+        if (this.bossRuleTicks < 400) {
+            return;
+        }
+        this.bossRuleTicks = 0;
+        this.bossLookRule = !this.bossLookRule;
+        this.level().playSound(null, this.blockPosition(), ModSounds.SCREAM.get(),
+                SoundSource.HOSTILE, 1.0F, this.bossLookRule ? 0.7F : 1.4F);
+        if (this.level() instanceof ServerLevel server) {
+            server.sendParticles(this.bossLookRule ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.SMOKE,
+                    this.getX(), this.getY() + 1.2D, this.getZ(), 30, 0.6D, 0.8D, 0.6D, 0.02D);
+        }
+        // Mensaje sutil a jugadores cercanos.
+        for (Player p : this.level().getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(24.0D))) {
+            if (p instanceof ServerPlayer sp) {
+                String key = this.bossLookRule ? "elsilente.message.boss.look" : "elsilente.message.boss.nolook";
+                sp.displayClientMessage(net.minecraft.network.chat.Component.translatable(key)
+                        .withStyle(net.minecraft.ChatFormatting.DARK_PURPLE, net.minecraft.ChatFormatting.ITALIC), true);
+            }
+        }
+    }
+
     private void stalkTick() {
         Player nearest = this.level().getNearestPlayer(this, 48.0D);
         if (nearest == null) {
             this.stareTicks = 0;
+            this.stareCalmTicks++;
+            if (this.stareCalmTicks > 200) {
+                this.stareStrikes = Math.max(0, this.stareStrikes - 1);
+                this.stareCalmTicks = 0;
+            }
             return;
         }
 
@@ -384,11 +435,44 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
             retreatFromTrophy(trophy);
             return;
         }
+        // Sal/círculo de sal: lo repele; el Verdadero/Rey intenta rodearla.
+        if (isSaltProtected(this.blockPosition())) {
+            this.stareTicks = 0;
+            retreatFromSalt(this.blockPosition(), nearest);
+            return;
+        }
 
         if (--this.whisperTimer <= 0) {
             this.whisperTimer = 200 + this.getRandom().nextInt(400);
+            float pitch = 1.0F;
+            float volume = 0.4F;
+            // Firma de nemesis: susurro mas grave/inquietante cuando esta marcado.
+            if (ElSilenteConfig.COMMON.silenteNemesisSignatureEnabled.get() && this.marked) {
+                pitch = 0.65F + this.getRandom().nextFloat() * 0.1F;
+                volume = 0.55F;
+            }
             this.level().playSound(null, this.blockPosition(), ModSounds.WHISPER.get(),
-                    SoundSource.HOSTILE, 0.4F, 1.0F);
+                    SoundSource.HOSTILE, volume, pitch);
+            if (ElSilenteConfig.COMMON.silenteNemesisSignatureEnabled.get() && this.marked
+                    && this.level() instanceof ServerLevel server) {
+                server.sendParticles(ParticleTypes.ASH, this.getX(), this.getY() + 1.2D, this.getZ(),
+                        8, 0.4D, 0.5D, 0.4D, 0.01D);
+            }
+        }
+
+        // Robo de sonido: antes de acercarse demasiado, apaga el ambiente un instante.
+        if (ElSilenteConfig.COMMON.silenteSoundStealEnabled.get() && this.soundStealCooldown > 0) {
+            this.soundStealCooldown--;
+        }
+        if (ElSilenteConfig.COMMON.silenteSoundStealEnabled.get() && this.soundStealCooldown <= 0
+                && this.distanceTo(nearest) < 12.0D && this.distanceTo(nearest) > 8.5D) {
+            this.soundStealCooldown = 400;
+            this.level().playSound(null, nearest.blockPosition(), ModSounds.STALK_SILENCE.get(),
+                    SoundSource.HOSTILE, 0.6F, 0.8F);
+            if (this.level() instanceof ServerLevel server) {
+                server.sendParticles(ParticleTypes.SMOKE, nearest.getX(), nearest.getY() + 0.5D,
+                        nearest.getZ(), 10, 0.6D, 0.2D, 0.6D, 0.01D);
+            }
         }
 
         // Vigilancia estatica: mientras el jugador duerme se coloca al pie de la cama
@@ -410,16 +494,34 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
         boolean stared = look.dot(to) > 0.985D && nearest.hasLineOfSight(this);
         if (stared) {
             this.stareTicks++;
+            this.stareCalmTicks = 0;
             // Esquivo: se disuelve al poco de mirarle de frente (solo en STALK).
             // Marcado por el nemesis, sin embargo, sostiene la mirada. Y en su
-            // reino (Silente Verdadero) la mirada NO lo disuelve: alli solo
-            // valen el acero, el espejo, la sal o la huida.
+            // reino (Silente Verdadero) la mirada NO lo disuelve.
             if (!this.marked && !this.isRealmVariant() && this.stareTicks >= stareTicksToVanish()) {
+                // Escalada por miradas repetidas: las primeras veces se reposiciona
+                // mas cerca en vez de simplemente irse (mas inquietante).
+                if (ElSilenteConfig.COMMON.silenteStareEscalationEnabled.get()
+                        && this.stareStrikes < 2 && this.getRandom().nextFloat() < 0.65F) {
+                    this.stareStrikes++;
+                    this.stareTicks = 0;
+                    this.teleportTimer = 0; // permite reposicion inmediata
+                    this.level().playSound(null, this.blockPosition(), ModSounds.WHISPER.get(),
+                            SoundSource.HOSTILE, 0.7F, 0.5F);
+                    tryReposition(nearest);
+                    return;
+                }
+                this.stareStrikes = 0;
                 vanish();
                 return;
             }
         } else {
             this.stareTicks = 0;
+            this.stareCalmTicks++;
+            if (this.stareCalmTicks > 200) {
+                this.stareStrikes = Math.max(0, this.stareStrikes - 1);
+                this.stareCalmTicks = 0;
+            }
         }
 
         tryReposition(nearest);
@@ -428,8 +530,14 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
     private void chaseTick() {
         if (--this.chaseSoundTimer <= 0) {
             this.chaseSoundTimer = 60 + this.getRandom().nextInt(21);
+            float pitch = 1.0F;
+            float volume = 0.9F;
+            if (ElSilenteConfig.COMMON.silenteNemesisSignatureEnabled.get() && this.marked) {
+                pitch = 0.8F;
+                volume = 1.05F;
+            }
             this.level().playSound(null, this.blockPosition(), ModSounds.CHASE.get(),
-                    SoundSource.HOSTILE, 0.9F, 1.0F);
+                    SoundSource.HOSTILE, volume, pitch);
         }
 
         if (this.level().getMaxLocalRawBrightness(this.blockPosition()) >= 8) {
@@ -451,6 +559,11 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
         BlockPos trophy = nearbyTrophy();
         if (trophy != null) {
             retreatFromTrophy(trophy);
+            return;
+        }
+        // Sal/círculo de sal: repele o fuerza rodeo (adaptación Verdadero).
+        if (isSaltProtected(this.blockPosition())) {
+            retreatFromSalt(this.blockPosition(), this.getTarget());
             return;
         }
 
@@ -492,6 +605,68 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
     /** Trofeo vivo dentro de la zona segura de {@code from}, o null. */
     BlockPos nearbyTrophy(BlockPos from) {
         return TrofeoUmbralBlockEntity.findNearby(this.level(), from, trophyZone());
+    }
+
+    /** ¿Está esta posición protegida por sal/círculo de sal? */
+    private boolean isSaltProtected(BlockPos pos) {
+        return SaltBarrier.isProtected(this.level(), pos);
+    }
+
+    /**
+     * Sale de una zona de sal. El Verdadero/Rey (adaptado) intenta flanquear hacia
+     * un punto no protegido cerca del objetivo en vez de quedarse bloqueado.
+     */
+    private void retreatFromSalt(BlockPos saltPos, LivingEntity target) {
+        // Verdadero/Rey: adaptación explícita a sal/rutas, rodea en vez de rendirse.
+        if ((this.isRealmVariant() || this.boss) && target != null && target.isAlive()) {
+            if (--this.trophyRetreatTimer > 0) {
+                return;
+            }
+            this.trophyRetreatTimer = 10;
+            Vec3 base = target.position().subtract(this.position());
+            if (base.lengthSqr() < 1.0E-4D) {
+                base = new Vec3(1.0D, 0.0D, 0.0D);
+            }
+            Vec3 dir = base.normalize();
+            // Prueba rutas laterales (flanqueo) alrededor de la línea de sal.
+            for (int side : new int[]{1, -1, 2, -2}) {
+                Vec3 lateral = new Vec3(-dir.z, 0.0D, dir.x).scale(side * 4.0D);
+                Vec3 candidate = this.position().add(dir.scale(4.0D)).add(lateral);
+                BlockPos dest = findGround(candidate);
+                if (dest == null || isSaltProtected(dest)) {
+                    continue;
+                }
+                if (TrofeoUmbralBlockEntity.findNearby(this.level(), dest, trophyZone()) != null) {
+                    continue;
+                }
+                this.getNavigation().moveTo(dest.getX() + 0.5D, dest.getY(), dest.getZ() + 0.5D, 1.15D);
+                return;
+            }
+            // Si no hay ruta, retrocede fuera (pero no desaparece: es persistente).
+            Vec3 away = this.position().subtract(Vec3.atCenterOf(saltPos)).normalize().scale(4.0D);
+            BlockPos dest = findGround(this.position().add(away));
+            if (dest != null && !isSaltProtected(dest)) {
+                this.getNavigation().moveTo(dest.getX() + 0.5D, dest.getY(), dest.getZ() + 0.5D, 1.1D);
+            }
+            return;
+        }
+
+        // Silente normal: respeta la sal y se aleja.
+        Vec3 away = this.position().subtract(Vec3.atCenterOf(saltPos));
+        if (away.horizontalDistanceSqr() < 1.0E-4D) {
+            away = new Vec3(1.0D, 0.0D, 0.0D);
+        }
+        BlockPos dest = findGround(this.position().add(away.normalize().scale(5.0D)));
+        if (dest == null || isSaltProtected(dest)) {
+            // si no puede salir caminando, se disuelve (la sal cumplio su funcion)
+            vanish();
+            return;
+        }
+        if (--this.trophyRetreatTimer > 0) {
+            return;
+        }
+        this.trophyRetreatTimer = 10;
+        this.getNavigation().moveTo(dest.getX() + 0.5D, dest.getY(), dest.getZ() + 0.5D, 1.2D);
     }
 
     /**
@@ -567,6 +742,15 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
         if (TrofeoUmbralBlockEntity.findNearby(this.level(), dest, trophyZone()) != null) {
             return;
         }
+        // La sal bloquea la ruta: el Verdadero/Rey intenta flanquear (adaptación).
+        if (isSaltProtected(dest)) {
+            if (this.isRealmVariant() || this.boss) {
+                dest = findFlankAroundSalt(target, dest);
+            }
+            if (dest == null || isSaltProtected(dest)) {
+                return;
+            }
+        }
         AABB destination = this.getBoundingBox().move(dest.getX() + 0.5D - this.getX(),
                 dest.getY() - this.getY(), dest.getZ() + 0.5D - this.getZ());
         if (!this.level().isLoaded(dest)
@@ -611,6 +795,37 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
                     && this.level().getMaxLocalRawBrightness(side) <= 7) {
                 return side;
             }
+        }
+        return null;
+    }
+
+    /**
+     * Busca una ruta lateral alrededor de una posición protegida por sal.
+     * Adaptación explícita del Verdadero/Rey: no se rinde ante la sal, la rodea.
+     */
+    private BlockPos findFlankAroundSalt(LivingEntity target, BlockPos blocked) {
+        Vec3 dir = target.position().subtract(this.position());
+        if (dir.lengthSqr() < 1.0E-4D) {
+            dir = new Vec3(1.0D, 0.0D, 0.0D);
+        }
+        dir = dir.normalize();
+        Vec3 lateralAxis = new Vec3(-dir.z, 0.0D, dir.x);
+        for (int side : new int[]{1, -1, 2, -2, 3, -3}) {
+            Vec3 candidate = Vec3.atCenterOf(blocked).add(lateralAxis.scale(side * 3.0D)).add(dir.scale(2.0D));
+            BlockPos ground = findGround(candidate);
+            if (ground == null) {
+                continue;
+            }
+            if (isSaltProtected(ground)) {
+                continue;
+            }
+            if (TrofeoUmbralBlockEntity.findNearby(this.level(), ground, trophyZone()) != null) {
+                continue;
+            }
+            if (this.level().getMaxLocalRawBrightness(ground) > 7) {
+                continue;
+            }
+            return ground;
         }
         return null;
     }
@@ -714,10 +929,11 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
 
     /**
      * Repelido por el Espejo de Obsidiana: le devuelve su propia mirada y lo
-     * destierra al instante, sin programar reaparicion (a diferencia de
-     * {@link #vanish()}).
+     * destierra al instante. El Verdadero/Rey puede adaptarse: tras varios
+     * repeles reaparece antes.
      */
     public void repelByMirror() {
+        this.mirrorRepelCount++;
         if (this.level() instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 1.0D, this.getZ(),
                     60, 0.5D, 1.0D, 0.5D, 0.03D);
@@ -725,10 +941,47 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
                     30, 0.3D, 0.7D, 0.3D, 0.01D);
             this.level().playSound(null, this.blockPosition(), ModSounds.VANISH.get(),
                     SoundSource.HOSTILE, 1.3F, 1.4F);
+            // Adaptacion del Verdadero/Rey: aprende el espejo y vuelve antes.
+            if ((this.isRealmVariant() || this.boss) && this.mirrorRepelCount >= 2) {
+                Player near = this.level().getNearestPlayer(this, 64.0D);
+                if (near != null) {
+                    long soon = server.getGameTime() + 400L + this.getRandom().nextInt(400);
+                    queuePendingSpawn(near.getUUID(), soon);
+                }
+            }
         }
         this.setAggro(false);
         this.setTarget(null);
         this.discard();
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (!this.level().isClientSide && this.boss && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            if (!canBeDamagedByBossRule(source)) {
+                // Rechazo: telegráfico breve para que el jugador entienda la regla.
+                if (this.level() instanceof ServerLevel server) {
+                    server.sendParticles(ParticleTypes.SMOKE, this.getX(), this.getY() + 1.0D, this.getZ(),
+                            8, 0.3D, 0.5D, 0.3D, 0.01D);
+                }
+                this.level().playSound(null, this.blockPosition(), ModSounds.VANISH.get(),
+                        SoundSource.HOSTILE, 0.4F, 1.8F);
+                return false;
+            }
+        }
+        return super.hurt(source, amount);
+    }
+
+    private boolean canBeDamagedByBossRule(DamageSource source) {
+        Entity attacker = source.getEntity();
+        if (!(attacker instanceof Player player)) {
+            // Daño ambiental/proyectil sin jugador: permitir para no bloquear mecánicas raras.
+            return source.getDirectEntity() == null;
+        }
+        Vec3 look = player.getLookAngle().normalize();
+        Vec3 to = this.getEyePosition().subtract(player.getEyePosition()).normalize();
+        boolean looking = look.dot(to) > 0.92D && player.hasLineOfSight(this);
+        return this.bossLookRule ? looking : !looking;
     }
 
     @Override
@@ -782,7 +1035,8 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
         if (watcher != null) {
             Vec3 look = watcher.getLookAngle().normalize();
             Vec3 to = Vec3.atCenterOf(pos).subtract(watcher.getEyePosition()).normalize();
-            if (look.dot(to) > 0.7D) {
+            // Evita aparecer justo delante de la mirada, pero no bloquea casi todo el spawn.
+            if (look.dot(to) > 0.9D) {
                 return false;
             }
         }
@@ -905,15 +1159,18 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
             }
         }
 
-        /** Luz apagable a menos de 12 bloques (no en linea de vision del jugador). */
+        /** Luz apagable a menos de 12 bloques (muestreo aleatorio, sin sesgo). */
         private BlockPos findLight() {
             if (--this.mob.snuffSearchTimer > 0) {
                 return null;
             }
             this.mob.snuffSearchTimer = 40;
             BlockPos origin = this.mob.blockPosition();
-            for (BlockPos candidate : BlockPos.betweenClosed(origin.offset(-12, -4, -12),
-                    origin.offset(12, 4, 12))) {
+            // Muestreo aleatorio: evita escanear 5625 bloques en orden fijo cada vez.
+            for (int i = 0; i < 96; i++) {
+                BlockPos candidate = origin.offset(this.mob.getRandom().nextInt(25) - 12,
+                        this.mob.getRandom().nextInt(9) - 4,
+                        this.mob.getRandom().nextInt(25) - 12);
                 if (isSnuffable(this.mob.level().getBlockState(candidate))) {
                     return candidate.immutable();
                 }
@@ -1098,8 +1355,11 @@ public class ElSilenteEntity extends Monster implements GeoEntity {
             BlockPos origin = this.mob.blockPosition();
             BlockPos best = null;
             double bestDist = Double.MAX_VALUE;
-            for (BlockPos candidate : BlockPos.betweenClosed(origin.offset(-5, -2, -5),
-                    origin.offset(5, 2, 5))) {
+            // Muestreo aleatorio + preferencia por la mas cercana entre candidatas.
+            for (int i = 0; i < 64; i++) {
+                BlockPos candidate = origin.offset(this.mob.getRandom().nextInt(11) - 5,
+                        this.mob.getRandom().nextInt(5) - 2,
+                        this.mob.getRandom().nextInt(11) - 5);
                 BlockState state = this.mob.level().getBlockState(candidate);
                 if (!(state.getBlock() instanceof DoorBlock)) {
                     continue;

@@ -1,5 +1,6 @@
 package com.elsilente.entity;
 
+import com.elsilente.config.ElSilenteConfig;
 import com.elsilente.registry.ModEntities;
 import com.elsilente.registry.ModSounds;
 import net.minecraft.core.BlockPos;
@@ -71,6 +72,10 @@ public class MadreCenizasEntity extends Monster {
     private boolean phaseTwoRoared = false;
     private boolean enraged = false;
     private boolean absorbed = false;
+    private int absorbWindup = 0;
+    private float absorbDamageTaken = 0.0F;
+    private int tetherStaggerTicks = 0;
+    private int lastLinkedCount = 0;
 
     public MadreCenizasEntity(EntityType<? extends MadreCenizasEntity> type, Level level) {
         super(type, level);
@@ -102,6 +107,8 @@ public class MadreCenizasEntity extends Monster {
         tag.putBoolean("PhaseTwoRoared", this.phaseTwoRoared);
         tag.putBoolean("Enraged", this.enraged);
         tag.putBoolean("Absorbed", this.absorbed);
+        tag.putInt("AbsorbWindup", this.absorbWindup);
+        tag.putFloat("AbsorbDamageTaken", this.absorbDamageTaken);
     }
 
     @Override
@@ -110,6 +117,8 @@ public class MadreCenizasEntity extends Monster {
         this.phaseTwoRoared = tag.getBoolean("PhaseTwoRoared");
         this.enraged = tag.getBoolean("Enraged");
         this.absorbed = tag.getBoolean("Absorbed");
+        this.absorbWindup = tag.getInt("AbsorbWindup");
+        this.absorbDamageTaken = tag.getFloat("AbsorbDamageTaken");
     }
 
     // ---------------------------------------------------------------------------
@@ -140,16 +149,24 @@ public class MadreCenizasEntity extends Monster {
         }
         this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
 
+        if (this.tetherStaggerTicks > 0) {
+            this.tetherStaggerTicks--;
+            // Aturdida por romper sus lazos: se mueve menos.
+            this.getNavigation().stop();
+        }
+
         if (isPhaseTwo()) {
             if (!this.phaseTwoRoared) {
                 this.phaseTwoRoared = true;
                 roar();
-                absorbShadows();
+                startAbsorb();
             }
+            tickAbsorbChannel();
             if (!enraged && this.getHealth() <= this.getMaxHealth() * ENRAGE_THRESHOLD) {
                 enterEnrage();
             }
             tickSlam();
+            tickAshZone();
         } else {
             // Fase 1: invoca sombras y se cura con ellas.
             if (--this.summonTimer <= 0) {
@@ -171,12 +188,22 @@ public class MadreCenizasEntity extends Monster {
 
     /** Cura proporcional a las Sombras Debiles vivas cercanas. */
     private void healFromShadows() {
-        if (this.getHealth() >= this.getMaxHealth()) {
-            return;
-        }
         List<SombraDebilEntity> nearby = this.level().getEntitiesOfClass(SombraDebilEntity.class,
                 this.getBoundingBox().inflate(HEAL_RADIUS));
-        if (nearby.isEmpty()) {
+        // Tether/stagger: si el jugador rompio sus lazos (menos sombras que antes), se tambalea.
+        if (ElSilenteConfig.COMMON.madreTetherEnabled.get() && this.lastLinkedCount > 0
+                && nearby.size() < this.lastLinkedCount && this.tetherStaggerTicks <= 0) {
+            this.tetherStaggerTicks = 30;
+            this.level().playSound(null, this.blockPosition(), ModSounds.MADRE_ROAR.get(),
+                    SoundSource.HOSTILE, 0.7F, 1.6F);
+            if (this.level() instanceof ServerLevel server) {
+                server.sendParticles(ParticleTypes.CRIT, this.getX(), this.getY() + 1.2D, this.getZ(),
+                        18, 0.5D, 0.8D, 0.5D, 0.1D);
+            }
+        }
+        this.lastLinkedCount = nearby.size();
+
+        if (nearby.isEmpty() || this.getHealth() >= this.getMaxHealth()) {
             return;
         }
         float factor = isPhaseTwo() ? 0.5F : 1.0F;
@@ -184,7 +211,51 @@ public class MadreCenizasEntity extends Monster {
         this.heal(heal);
         if (this.level() instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.6D,
-                    this.getZ(), nearby.size() * 3, 0.6D, 0.8D, 0.6D, 0.02D);
+                    this.getZ(), nearby.size() * 2, 0.6D, 0.8D, 0.6D, 0.02D);
+            if (ElSilenteConfig.COMMON.madreTetherEnabled.get()) {
+                for (SombraDebilEntity shadow : nearby) {
+                    drawTether(server, shadow);
+                }
+            }
+        }
+    }
+
+    private void drawTether(ServerLevel server, SombraDebilEntity shadow) {
+        double steps = 8.0D;
+        for (int i = 1; i <= steps; i++) {
+            double t = i / steps;
+            double x = shadow.getX() + (this.getX() - shadow.getX()) * t;
+            double y = (shadow.getY() + 0.6D) + ((this.getY() + 1.2D) - (shadow.getY() + 0.6D)) * t;
+            double z = shadow.getZ() + (this.getZ() - shadow.getZ()) * t;
+            server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, x, y, z, 1, 0.02D, 0.02D, 0.02D, 0.0D);
+        }
+    }
+
+    private void startAbsorb() {
+        if (this.absorbed || this.absorbWindup > 0) {
+            return;
+        }
+        if (ElSilenteConfig.COMMON.madreInterruptibleAbsorbEnabled.get()) {
+            this.absorbWindup = 50; // canalizacion de 2.5s, interrumpible
+            this.absorbDamageTaken = 0.0F;
+            this.level().playSound(null, this.blockPosition(), ModSounds.MADRE_ABSORB.get(),
+                    SoundSource.HOSTILE, 0.8F, 0.6F);
+        } else {
+            absorbShadows();
+        }
+    }
+
+    private void tickAbsorbChannel() {
+        if (this.absorbWindup <= 0 || this.absorbed) {
+            return;
+        }
+        this.absorbWindup--;
+        if (this.level() instanceof ServerLevel server && this.absorbWindup % 5 == 0) {
+            server.sendParticles(ParticleTypes.SMOKE, this.getX(), this.getY() + 1.0D, this.getZ(),
+                    10, 0.8D, 0.8D, 0.8D, 0.01D);
+        }
+        if (this.absorbWindup <= 0) {
+            absorbShadows();
         }
     }
 
@@ -194,10 +265,14 @@ public class MadreCenizasEntity extends Monster {
             return;
         }
         this.absorbed = true;
+        this.absorbWindup = 0;
         List<SombraDebilEntity> nearby = this.level().getEntitiesOfClass(SombraDebilEntity.class,
                 this.getBoundingBox().inflate(HEAL_RADIUS));
         int consumed = 0;
         for (SombraDebilEntity shadow : nearby) {
+            if (this.level() instanceof ServerLevel server) {
+                drawTether(server, shadow);
+            }
             shadow.discard();
             consumed++;
         }
@@ -210,6 +285,7 @@ public class MadreCenizasEntity extends Monster {
             server.sendParticles(ParticleTypes.SOUL, this.getX(), this.getY() + 1.0D,
                     this.getZ(), 40 + consumed * 10, 0.8D, 1.0D, 0.8D, 0.03D);
         }
+        this.lastLinkedCount = 0;
     }
 
     private void roar() {
@@ -228,6 +304,28 @@ public class MadreCenizasEntity extends Monster {
                     this.getZ(), 120, 2.0D, 1.4D, 2.0D, 0.05D);
             server.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 1.0D,
                     this.getZ(), 60, 1.4D, 1.2D, 1.4D, 0.04D);
+        }
+    }
+
+    /** Zona de ceniza temporal (bajo coste): ceniza al suelo que ralentiza en la arena. */
+    private void tickAshZone() {
+        if (this.tickCount % 20 != 0) {
+            return;
+        }
+        double radius = this.enraged ? 5.0D : 3.5D;
+        if (this.level() instanceof ServerLevel server) {
+            server.sendParticles(ParticleTypes.ASH, this.getX(), this.getY() + 0.1D, this.getZ(),
+                    this.enraged ? 18 : 8, radius * 0.6D, 0.1D, radius * 0.6D, 0.0D);
+        }
+        if (!this.enraged) {
+            return; // solo ralentiza en enrage (efecto de arena, bajo coste)
+        }
+        for (Player player : this.level().getEntitiesOfClass(Player.class,
+                this.getBoundingBox().inflate(radius))) {
+            if (!player.isAlive() || player.isCreative() || player.isSpectator()) {
+                continue;
+            }
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0, false, true));
         }
     }
 
@@ -370,6 +468,28 @@ public class MadreCenizasEntity extends Monster {
             player.knockback(1.0D, away.x / horizontal, away.z / horizontal);
             player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0));
         }
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        boolean result = super.hurt(source, amount);
+        if (result && !this.level().isClientSide && this.absorbWindup > 0
+                && ElSilenteConfig.COMMON.madreInterruptibleAbsorbEnabled.get()) {
+            this.absorbDamageTaken += amount;
+            if (this.absorbDamageTaken >= 18.0F) {
+                // Interrumpida: pierde la canalización (castigo ganado por el jugador).
+                this.absorbWindup = 0;
+                this.absorbed = true; // intento de absorción gastado
+                this.tetherStaggerTicks = 40;
+                this.level().playSound(null, this.blockPosition(), ModSounds.MADRE_ROAR.get(),
+                        SoundSource.HOSTILE, 0.8F, 1.5F);
+                if (this.level() instanceof ServerLevel server) {
+                    server.sendParticles(ParticleTypes.SMOKE, this.getX(), this.getY() + 1.0D, this.getZ(),
+                            30, 0.7D, 0.8D, 0.7D, 0.03D);
+                }
+            }
+        }
+        return result;
     }
 
     /** La Madre jamas se desvanece: es una jefa. */

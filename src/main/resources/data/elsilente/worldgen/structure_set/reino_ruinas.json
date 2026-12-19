@@ -3,7 +3,7 @@
     "type": "minecraft:random_spread",
     "salt": 20241017,
     "separation": 4,
-    "spacing": 14
+    "spacing": 12
   },
   "structures": [
     {

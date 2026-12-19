@@ -28,7 +28,7 @@ import net.minecraftforge.fml.common.Mod;
  * Ritual de invocacion (Fase 2): noche y MEDIANOCHE EXACTA (ventana de +/-600
  * ticks sobre las 18000) + perla de ender lanzada al centro de soul soil
  * rodeado de 8 obsidianas con velas encendidas en las cardinales, con un
- * CORAZON SILENTE empuñado. Invoca al jefe EL UMBRAL y consume el corazon.
+ * CORAZON SILENTE empu��ado. Invoca al jefe EL UMBRAL y consume el corazon.
  */
 @Mod.EventBusSubscriber(modid = ElSilenteMod.MODID)
 public class RitualHandler {
@@ -49,12 +49,7 @@ public class RitualHandler {
         if (!level.isNight()) {
             return;
         }
-        // Fase 2: medianoche exacta (ventana de +/-600 ticks sobre las 18000).
-        long hora = level.getDayTime() % 24000L;
-        if (hora < 17400L || hora > 18600L) {
-            return;
-        }
-        // El invocador debe empuñar un Corazón Silente.
+        // El invocador debe empu��ar un Coraz��n Silente.
         if (!(pearl.getOwner() instanceof ServerPlayer owner)
                 || !owner.getMainHandItem().is(ModItems.CORAZON_SILENTE.get())) {
             return;
@@ -65,14 +60,28 @@ public class RitualHandler {
         }
         BlockPos impact = blockHit.getBlockPos();
         BlockPos center = findRitualCenter(level, impact);
-        if (center == null || !isValidRitual(level, center)) {
+        if (center == null) {
+            return;
+        }
+        // Fase 2: medianoche exacta (ventana de +/-600 ticks sobre las 18000).
+        long hora = level.getDayTime() % 24000L;
+        if (hora < 17400L || hora > 18600L) {
+            owner.displayClientMessage(net.minecraft.network.chat.Component
+                    .translatable("elsilente.message.ritual.midnight")
+                    .withStyle(net.minecraft.ChatFormatting.DARK_PURPLE, net.minecraft.ChatFormatting.ITALIC), true);
+            return;
+        }
+        if (!isValidRitual(level, center)) {
+            owner.displayClientMessage(net.minecraft.network.chat.Component
+                    .translatable("elsilente.message.ritual.incomplete")
+                    .withStyle(net.minecraft.ChatFormatting.DARK_PURPLE, net.minecraft.ChatFormatting.ITALIC), true);
             return;
         }
 
         event.setCanceled(true);
         pearl.discard();
 
-        ElSilenteMod.LOGGER.info("[El Silente] Ritual de invocación completado en {} por {}",
+        ElSilenteMod.LOGGER.info("[El Silente] Ritual de invocaci��n completado en {} por {}",
                 center, pearl.getOwner() instanceof ServerPlayer p ? p.getGameProfile().getName() : "desconocido");
 
         level.playSound(null, center, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 1.0F, 1.0F);
@@ -84,7 +93,7 @@ public class RitualHandler {
         for (BlockPos offset : CARDINALS) {
             // Las velas van SOBRE la obsidiana de las posiciones cardinales.
             // (Antes se comprobaba en el mismo nivel que la obsidiana, lo que
-            // hacía imposible que el ritual se validara nunca.)
+            // hac��a imposible que el ritual se validara nunca.)
             BlockPos candlePos = center.offset(offset).above();
             BlockState state = level.getBlockState(candlePos);
             if (state.getBlock() instanceof CandleBlock && state.hasProperty(BlockStateProperties.LIT)) {
@@ -95,7 +104,7 @@ public class RitualHandler {
         Player summoner = pearl.getOwner() instanceof ServerPlayer serverPlayer ? serverPlayer
                 : level.getNearestPlayer(center.getX(), center.getY(), center.getZ(), 16.0D, false);
 
-        // El Corazón Silente se consume en la invocación.
+        // El Coraz��n Silente se consume en la invocaci��n.
         if (owner.getMainHandItem().is(ModItems.CORAZON_SILENTE.get())) {
             owner.getMainHandItem().shrink(1);
         }
@@ -110,8 +119,8 @@ public class RitualHandler {
         if (summoner != null) {
             boss.setTarget(summoner);
         }
-        // «Invoca al Umbral» (§9): el ritual se completó (owner es ServerPlayer
-        // por la comprobación del comienzo del método).
+        // ��Invoca al Umbral�� (��9): el ritual se complet�� (owner es ServerPlayer
+        // por la comprobaci��n del comienzo del mǸtodo).
         AdvancementHandler.award(owner, AdvancementHandler.INVOCA_UMBRAL, "invocado");
     }
 

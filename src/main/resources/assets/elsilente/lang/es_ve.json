@@ -21,6 +21,10 @@
   "subtitles.elsilente.silente.umbral_roar": "El Umbral ruge",
   "subtitles.elsilente.silente.umbral_summon": "Algo emerge de las sombras",
   "elsilente.message.nightmare": "\u00a1Algo te observaba mientras dorm\u00edas!",
+  "elsilente.message.ritual.midnight": "El ritual exige la medianoche exacta...",
+  "elsilente.message.ritual.incomplete": "El ritual est\u00e1 incompleto. Revisa el altar...",
+  "elsilente.message.boss.look": "El Rey solo sangra ante tu mirada...",
+  "elsilente.message.boss.nolook": "El Rey solo sangra cuando apartas la vista...",
   "subtitles.elsilente.silente.heartbeat": "Un latido resuena en la oscuridad",
   "subtitles.elsilente.silente.whisper": "Algo susurra",
   "subtitles.elsilente.silente.scream": "El Silente aulla",
@@ -141,3 +145,4 @@
   "advancements.elsilente.sello_umbral.title": "El Sello del Umbral",
   "advancements.elsilente.sello_umbral.description": "Derrota a los dos jefes del reino y reclama su sello"
 }
+

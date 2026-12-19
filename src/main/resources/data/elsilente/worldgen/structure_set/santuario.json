@@ -2,8 +2,8 @@
   "placement": {
     "type": "minecraft:random_spread",
     "salt": 881713,
-    "separation": 12,
-    "spacing": 30
+    "separation": 10,
+    "spacing": 24
   },
   "structures": [
     { "structure": "elsilente:santuario", "weight": 1 }

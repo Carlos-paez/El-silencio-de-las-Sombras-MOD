@@ -424,3 +424,29 @@ tocar el portal (la Grieta sigue siendo cosa del Umbral).
       `MadreCenizasModel`, con atlas 64×64 documentado y alineado con el script.
 - [x] Config nueva en `endgame`: `realmBossesEnabled`, `realmBossesHealthScale`.
 - [x] `ReinoHandler` no abre la Grieta con estos jefes (solo `UmbralEntity`).
+
+**§18 Mecánicas de mobs (recordables / legibles)**
+Objetivo: hacer a cada mob más reconocible sin romper sus reglas base.
+
+- [x] **Sombra Débil** (3 fases): evolución por escalones (6/8/10) con aviso
+      visual/sonoro progresivo, decaimiento de carga si el jugador se ilumina o
+      se aleja, mimetismo sonoro ocasional, pulso breve de oscuridad a quien
+      sostiene una luz muy cerca y "coro" (varias sombras cercanas se coordinan
+      con un impulso corto). Reacción cruzada capada: si ya hay un El Silente
+      cerca, la sombra no evoluciona (evita bola de nieve) y se disipa.
+- [x] **El Silente**: firma sonora/visual más marcada cuando es némesis,
+      "robo de sonido" previo al reveal cercano, escalada por miradas repetidas
+      (las primeras miradas lo reposicionan en vez de disolverlo al instante)
+      y adaptación explícita a sal/rutas en la variante Verdadera/Rey (rodea la
+      línea de sal en lugar de bloquearse).
+- [x] **Rey Silente**: regla alterna telegráfica (ventanas en que solo sangra
+      si lo miras / solo si apartas la vista) con aviso sonoro y de partículas.
+- [x] **Umbral**: ya contaba con telegráfico de slam y enrage de oscuridad;
+      se mantiene la lectura de arena (zona marcada antes del impacto).
+- [x] **El Celador**: ventana de castigo por golpe trasero/embestida fallida,
+      pulso de ancla que castiga moverse, y reconocimiento del Sello del Umbral
+      (rugido/agresividad al detectar al portador).
+- [x] **La Madre de Cenizas**: lazos visibles al curarse de sombras, aturdimiento
+      breve al romper lazos (stagger), absorción canalizada/interrumpible por
+      daño, y zona de ceniza temporal en enrage (ralentiza en la arena).
+- [x] Config nueva en mob_mechanics: toggles por mecánica (default 	rue).

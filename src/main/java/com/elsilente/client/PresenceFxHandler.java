@@ -63,7 +63,11 @@ public class PresenceFxHandler {
             return;
         }
         // Probabilidad por cada 10 ticks: ~0.25% con presencia 40, ~1.5% con 100.
-        float chance = 0.0025F + (level - 40) / 60.0F * 0.0125F;
+        float intensity = (float) ElSilenteConfig.COMMON.presenceHallucinationIntensity.get().doubleValue();
+        if (intensity <= 0.0F) {
+            return;
+        }
+        float chance = (0.0025F + (level - 40) / 60.0F * 0.0125F) * intensity;
         if (mc.player.getRandom().nextFloat() > chance) {
             return;
         }
@@ -145,7 +149,9 @@ public class PresenceFxHandler {
         if (level < 30) {
             return 0.0F;
         }
-        return (level - 30) / 70.0F;
+        float t = (level - 30) / 70.0F;
+        float intensity = (float) ElSilenteConfig.COMMON.presenceFogIntensity.get().doubleValue();
+        return t * intensity;
     }
 
     // -------------------------------------------------------------------------

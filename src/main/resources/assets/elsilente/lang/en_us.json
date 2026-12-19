@@ -21,6 +21,10 @@
   "subtitles.elsilente.silente.umbral_roar": "The Threshold roars",
   "subtitles.elsilente.silente.umbral_summon": "Something emerges from the shadows",
   "elsilente.message.nightmare": "Something was watching you while you slept!",
+  "elsilente.message.ritual.midnight": "The ritual demands the exact midnight...",
+  "elsilente.message.ritual.incomplete": "The ritual is incomplete. Check the altar...",
+  "elsilente.message.boss.look": "The King bleeds only when you look at him...",
+  "elsilente.message.boss.nolook": "The King bleeds only when you look away...",
   "subtitles.elsilente.silente.heartbeat": "A heartbeat echoes in the dark",
   "subtitles.elsilente.silente.whisper": "Something whispers",
   "subtitles.elsilente.silente.scream": "The Silent One howls",
@@ -141,3 +145,4 @@
   "advancements.elsilente.sello_umbral.title": "The Seal of the Threshold",
   "advancements.elsilente.sello_umbral.description": "Defeat both realm bosses and claim their seal"
 }
+

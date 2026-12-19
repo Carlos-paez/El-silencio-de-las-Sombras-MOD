@@ -6,6 +6,7 @@ import com.elsilente.entity.ElSilenteEntity;
 import com.elsilente.util.Spawns;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,26 +38,45 @@ public class TheftHandler {
     /**
      * Cofres del Silente sin abrir por jugador (posiciones). El Amuleto del
      * Latido late hacia el botin robado mientras este mapa tenga una entrada
-     * valida (se limpia al abrir el cofre). Es estado de sesion: tras un
-     * reinicio el rastro se pierde pero el cofre sigue llamandose
-     * "Cofre del Silente".
-     *
-     * Se guardan TODOS los cofres pendientes porque una Noche de Cosecha roba
-     * dos objetos (antes el segundo botin borraba el rastro del primero).
-     *
-     * El cofre en si NO se borra si nadie lo abre: el botin sigue dentro y el
-     * jugador puede volver a por el cuando quiera. Lo unico que se pierde al
-     * reiniciar o cerrar sesion es el rastro del Amuleto.
+     * valida (se limpia al abrir el cofre). Se persiste en el jugador para que
+     * el rastro sobreviva reinicios.
      */
     private static final Map<UUID, List<BlockPos>> STOLEN_CHESTS = new HashMap<>();
+    private static final String TAG_STOLEN = "ElSilenteStolenChests";
+
+    private static List<BlockPos> load(Player player) {
+        List<BlockPos> list = STOLEN_CHESTS.get(player.getUUID());
+        if (list != null) {
+            return list;
+        }
+        list = new ArrayList<>();
+        CompoundTag data = player.getPersistentData();
+        if (data.contains(TAG_STOLEN)) {
+            for (long packed : data.getLongArray(TAG_STOLEN)) {
+                list.add(BlockPos.of(packed));
+            }
+        }
+        STOLEN_CHESTS.put(player.getUUID(), list);
+        return list;
+    }
+
+    private static void save(Player player, List<BlockPos> list) {
+        if (list == null || list.isEmpty()) {
+            player.getPersistentData().remove(TAG_STOLEN);
+            STOLEN_CHESTS.remove(player.getUUID());
+        } else {
+            player.getPersistentData().putLongArray(TAG_STOLEN, list.stream().mapToLong(BlockPos::asLong).toArray());
+            STOLEN_CHESTS.put(player.getUUID(), list);
+        }
+    }
 
     /**
      * Cofre del Silente pendiente mas cercano al jugador, o {@code null} si no
      * hay botin por recuperar (o si todos sus cofres estan en chunks sin cargar).
      */
     public static BlockPos getStolenChest(Player player) {
-        List<BlockPos> pending = STOLEN_CHESTS.get(player.getUUID());
-        if (pending == null || pending.isEmpty()) {
+        List<BlockPos> pending = load(player);
+        if (pending.isEmpty()) {
             return null;
         }
         BlockPos best = null;
@@ -74,7 +94,15 @@ public class TheftHandler {
         return best;
     }
 
-    /** Corta el rastro del botin de un jugador al cerrar sesion. */
+    /** Carga el rastro persistido al entrar. */
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            load(player);
+        }
+    }
+
+    /** Descarta cache de sesion al cerrar (queda persistido en el jugador). */
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         STOLEN_CHESTS.remove(event.getEntity().getUUID());
@@ -92,13 +120,11 @@ public class TheftHandler {
         if (event.getEntity().level().isClientSide) {
             return;
         }
-        List<BlockPos> pending = STOLEN_CHESTS.get(event.getEntity().getUUID());
-        if (pending == null || !pending.remove(event.getPos())) {
+        List<BlockPos> pending = load(event.getEntity());
+        if (!pending.remove(event.getPos())) {
             return;
         }
-        if (pending.isEmpty()) {
-            STOLEN_CHESTS.remove(event.getEntity().getUUID());
-        }
+        save(event.getEntity(), pending);
         // «Recupera el botín» (§9): recuperaste lo que El Silente te robó.
         if (event.getEntity() instanceof ServerPlayer player) {
             AdvancementHandler.award(player, AdvancementHandler.RECUPERA_BOTIN, "recuperado");
@@ -184,7 +210,9 @@ public class TheftHandler {
             chest.setChanged();
         }
 
-        STOLEN_CHESTS.computeIfAbsent(player.getUUID(), id -> new ArrayList<>()).add(spot);
+        List<BlockPos> pending = load(player);
+        pending.add(spot);
+        save(player, pending);
 
         player.sendSystemMessage(Component.translatable("elsilente.message.theft.stolen")
                 .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));

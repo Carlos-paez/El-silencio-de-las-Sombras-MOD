@@ -36,8 +36,8 @@ public class TrofeoUmbralBlockEntity extends BlockEntity {
 
     private static final int PERIODO = 20;
 
-    /** Posiciones de trofeo por dimension (zona segura de El Silente). */
-    private static final Map<ResourceKey<Level>, Set<BlockPos>> TROPHIES = new HashMap<>();
+    /** Posiciones de trofeo por dimension, indexadas por chunk (zona segura). */
+    private static final Map<ResourceKey<Level>, Map<Long, Set<BlockPos>>> TROPHIES = new HashMap<>();
 
     private int pulseTimer = PERIODO;
 
@@ -49,43 +49,76 @@ public class TrofeoUmbralBlockEntity extends BlockEntity {
     // Zona segura: registro de trofeos (hooks onPlace/onRemove del bloque).
     // -------------------------------------------------------------------------
 
+    private static long chunkKey(BlockPos pos) {
+        return ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4);
+    }
+
+    private static Map<Long, Set<BlockPos>> byChunk(Level level) {
+        return TROPHIES.computeIfAbsent(level.dimension(), k -> new HashMap<>());
+    }
+
     public static void track(Level level, BlockPos pos) {
-        TROPHIES.computeIfAbsent(level.dimension(), k -> new HashSet<>()).add(pos.immutable());
+        BlockPos imm = pos.immutable();
+        byChunk(level).computeIfAbsent(chunkKey(imm), k -> new HashSet<>()).add(imm);
     }
 
     public static void untrack(Level level, BlockPos pos) {
-        Set<BlockPos> set = TROPHIES.get(level.dimension());
+        Map<Long, Set<BlockPos>> chunks = TROPHIES.get(level.dimension());
+        if (chunks == null) {
+            return;
+        }
+        long key = chunkKey(pos);
+        Set<BlockPos> set = chunks.get(key);
         if (set != null) {
             set.remove(pos);
+            if (set.isEmpty()) {
+                chunks.remove(key);
+            }
         }
     }
 
     /**
      * Trofeo vivo mas cercano a {@code origin} dentro de {@code radius}, o
      * null. Entradas obsoletas (trofeo destruido) se purgan con pereza.
+     * Indexado por chunk para evitar escanear todos los trofeos de la dimension.
      */
     public static BlockPos findNearby(Level level, BlockPos origin, double radius) {
-        Set<BlockPos> set = TROPHIES.get(level.dimension());
-        if (set == null || set.isEmpty()) {
+        Map<Long, Set<BlockPos>> chunks = TROPHIES.get(level.dimension());
+        if (chunks == null || chunks.isEmpty()) {
             return null;
         }
         double r2 = radius * radius;
         BlockPos best = null;
         double bestDist = Double.MAX_VALUE;
-        Iterator<BlockPos> iterator = set.iterator();
-        while (iterator.hasNext()) {
-            BlockPos trophy = iterator.next();
-            if (!level.isLoaded(trophy)) {
-                continue;
-            }
-            if (!(level.getBlockState(trophy).getBlock() instanceof TrofeoUmbralBlock)) {
-                iterator.remove();
-                continue;
-            }
-            double dist = origin.distSqr(trophy);
-            if (dist <= r2 && dist < bestDist) {
-                bestDist = dist;
-                best = trophy;
+        int minCx = (origin.getX() - (int) Math.ceil(radius)) >> 4;
+        int maxCx = (origin.getX() + (int) Math.ceil(radius)) >> 4;
+        int minCz = (origin.getZ() - (int) Math.ceil(radius)) >> 4;
+        int maxCz = (origin.getZ() + (int) Math.ceil(radius)) >> 4;
+        for (int cx = minCx; cx <= maxCx; cx++) {
+            for (int cz = minCz; cz <= maxCz; cz++) {
+                Set<BlockPos> set = chunks.get(ChunkPos.asLong(cx, cz));
+                if (set == null || set.isEmpty()) {
+                    continue;
+                }
+                Iterator<BlockPos> iterator = set.iterator();
+                while (iterator.hasNext()) {
+                    BlockPos trophy = iterator.next();
+                    if (!level.isLoaded(trophy)) {
+                        continue;
+                    }
+                    if (!(level.getBlockState(trophy).getBlock() instanceof TrofeoUmbralBlock)) {
+                        iterator.remove();
+                        continue;
+                    }
+                    double dist = origin.distSqr(trophy);
+                    if (dist <= r2 && dist < bestDist) {
+                        bestDist = dist;
+                        best = trophy;
+                    }
+                }
+                if (set.isEmpty()) {
+                    chunks.remove(ChunkPos.asLong(cx, cz));
+                }
             }
         }
         return best;
@@ -121,12 +154,12 @@ public class TrofeoUmbralBlockEntity extends BlockEntity {
         if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
-        Set<BlockPos> set = TROPHIES.get(level.dimension());
-        if (set == null || set.isEmpty()) {
+        Map<Long, Set<BlockPos>> chunks = TROPHIES.get(level.dimension());
+        if (chunks == null || chunks.isEmpty()) {
             return;
         }
         ChunkPos chunk = event.getChunk().getPos();
-        set.removeIf(pos -> (pos.getX() >> 4) == chunk.x && (pos.getZ() >> 4) == chunk.z);
+        chunks.remove(chunk.toLong());
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TrofeoUmbralBlockEntity be) {

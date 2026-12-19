@@ -1,5 +1,7 @@
 package com.elsilente.entity;
 
+import com.elsilente.config.ElSilenteConfig;
+import com.elsilente.registry.ModItems;
 import com.elsilente.registry.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -67,8 +69,11 @@ public class CeladorEntity extends Monster {
     private int sinceLastHurt = 0;
     private int chargeCooldown = 200;
     private int chargeTicks = 0;
+    private int chargeRecoveryTicks = 0;
+    private int anchorCooldown = 0;
     private boolean phaseTwoRoared = false;
     private boolean enraged = false;
+    private boolean sealRecognized = false;
 
     public CeladorEntity(EntityType<? extends CeladorEntity> type, Level level) {
         super(type, level);
@@ -142,6 +147,9 @@ public class CeladorEntity extends Monster {
         }
         this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
 
+        if (this.chargeRecoveryTicks > 0) {
+            this.chargeRecoveryTicks--;
+        }
         if (this.stunTicks > 0) {
             this.stunTicks--;
             if (this.stunTicks == 0) {
@@ -154,6 +162,7 @@ public class CeladorEntity extends Monster {
             if (++this.sinceLastHurt > GUARD_REGEN_DELAY && this.guard < MAX_GUARD) {
                 this.guard = Math.min(MAX_GUARD, this.guard + 2.0F);
             }
+            tickAnchorPulse();
             tickCharge();
         }
 
@@ -164,6 +173,21 @@ public class CeladorEntity extends Monster {
         if (!enraged && this.getHealth() <= this.getMaxHealth() * ENRAGE_THRESHOLD) {
             enterEnrage();
         }
+        if (!this.sealRecognized && this.getTarget() instanceof Player targetPlayer) {
+            if (targetPlayer.getMainHandItem().is(ModItems.SELLO_UMBRAL.get())
+                    || targetPlayer.getOffhandItem().is(ModItems.SELLO_UMBRAL.get())
+                    || targetPlayer.getInventory().contains(new net.minecraft.world.item.ItemStack(ModItems.SELLO_UMBRAL.get()))) {
+                this.sealRecognized = true;
+                // Reconoce al portador del Sello: ruge y se vuelve mas agresivo.
+                this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(enraged ? 0.36D : 0.31D);
+                this.level().playSound(null, this.blockPosition(), ModSounds.CELADOR_ROAR.get(),
+                        SoundSource.HOSTILE, 1.4F, 0.6F);
+                if (this.level() instanceof ServerLevel server) {
+                    server.sendParticles(ParticleTypes.SOUL, this.getX(), this.getY() + 1.2D, this.getZ(),
+                            20, 0.5D, 0.8D, 0.5D, 0.02D);
+                }
+            }
+        }
     }
 
     /** Aplica la logica de guardia/estupor al recibir dano. */
@@ -173,19 +197,57 @@ public class CeladorEntity extends Monster {
             return super.hurt(source, amount);
         }
         float applied = amount;
+        boolean backstab = isBackstab(source);
+        boolean punishWindow = this.chargeRecoveryTicks > 0 || this.stunTicks > 0;
+
         if (this.stunTicks > 0) {
             // Estupefacto: dano pleno; en Fase 2 es de cristal.
             applied *= isPhaseTwo() ? 1.5F : 1.0F;
+            if (backstab) {
+                applied *= 1.2F;
+            }
         } else if (this.guard > 0.0F) {
             // Guardia intacta: gasta la barra y reduce el dano.
-            applied *= GUARD_DAMAGE_FACTOR;
-            this.guard = Math.max(0.0F, this.guard - amount);
+            float guardDamage = amount;
+            if (ElSilenteConfig.COMMON.celadorCounterWindowEnabled.get() && backstab) {
+                // Golpe por detras: castiga mas la guardia y atraviesa algo mas.
+                guardDamage = amount * 1.5F;
+                applied *= 0.55F;
+            } else if (ElSilenteConfig.COMMON.celadorCounterWindowEnabled.get() && this.chargeRecoveryTicks > 0) {
+                // Ventana tras embestida fallida.
+                guardDamage = amount * 1.35F;
+                applied *= 0.5F;
+            } else {
+                applied *= GUARD_DAMAGE_FACTOR;
+            }
+            this.guard = Math.max(0.0F, this.guard - guardDamage);
             this.sinceLastHurt = 0;
+            if (ElSilenteConfig.COMMON.celadorCounterWindowEnabled.get() && (backstab || this.chargeRecoveryTicks > 0)) {
+                this.level().playSound(null, this.blockPosition(), net.minecraft.sounds.SoundEvents.ANVIL_LAND,
+                        SoundSource.HOSTILE, 0.35F, 1.8F);
+            }
             if (this.guard <= 0.0F) {
                 breakGuard();
             }
+        } else if (ElSilenteConfig.COMMON.celadorCounterWindowEnabled.get() && backstab) {
+            applied *= 1.15F;
         }
         return super.hurt(source, applied);
+    }
+
+    private boolean isBackstab(DamageSource source) {
+        if (!(source.getEntity() instanceof LivingEntity attacker)) {
+            return false;
+        }
+        Vec3 toAttacker = attacker.position().subtract(this.position());
+        double len = Math.sqrt(toAttacker.x * toAttacker.x + toAttacker.z * toAttacker.z);
+        if (len < 1.0E-4D) {
+            return false;
+        }
+        Vec3 look = this.getLookAngle();
+        double dot = (look.x * toAttacker.x + look.z * toAttacker.z) / (Math.max(1.0E-4D, Math.sqrt(look.x * look.x + look.z * look.z)) * len);
+        // dot < -0.25 significa que el atacante esta mayormente detras.
+        return dot < -0.25D;
     }
 
     /** La guardia se agota: estupor, es lento y recibe dano pleno. */
@@ -267,6 +329,7 @@ public class CeladorEntity extends Monster {
         if (chargeTicks > 0) {
             chargeTicks--;
             // Mientras embiste, empuja a los jugadores que toca.
+            boolean hitSomeone = false;
             for (Player player : this.level().getEntitiesOfClass(Player.class,
                     this.getBoundingBox().inflate(0.6D))) {
                 if (!player.isAlive() || player.isCreative() || player.isSpectator()) {
@@ -276,10 +339,17 @@ public class CeladorEntity extends Monster {
                 Vec3 push = player.position().subtract(this.position());
                 double horizontal = Math.max(1.0E-4D, Math.sqrt(push.x * push.x + push.z * push.z));
                 player.knockback(1.6D, push.x / horizontal, push.z / horizontal);
+                hitSomeone = true;
             }
             if (this.level() instanceof ServerLevel server && chargeTicks % 2 == 0) {
                 server.sendParticles(ParticleTypes.ASH, this.getX(), this.getY() + 0.4D,
                         this.getZ(), 6, 0.3D, 0.3D, 0.3D, 0.02D);
+            }
+            if (chargeTicks == 0 && !hitSomeone && ElSilenteConfig.COMMON.celadorCounterWindowEnabled.get()) {
+                // Embestida fallida: ventana de castigo.
+                this.chargeRecoveryTicks = 45;
+                this.level().playSound(null, this.blockPosition(), net.minecraft.sounds.SoundEvents.ANVIL_LAND,
+                        SoundSource.HOSTILE, 0.5F, 0.7F);
             }
             return;
         }
@@ -299,6 +369,34 @@ public class CeladorEntity extends Monster {
         this.setDeltaMovement(dir.x * 1.6D, 0.0D, dir.z * 1.6D);
         this.level().playSound(null, this.blockPosition(), ModSounds.CELADOR_ROAR.get(),
                 SoundSource.HOSTILE, 0.9F, 1.2F);
+    }
+
+    /** Pulso de ancla: castiga moverse durante el pulso, premia la quietud. */
+    private void tickAnchorPulse() {
+        if (!ElSilenteConfig.COMMON.celadorAnchorPulseEnabled.get()) {
+            return;
+        }
+        if (this.anchorCooldown > 0) {
+            this.anchorCooldown--;
+            return;
+        }
+        LivingEntity target = this.getTarget();
+        if (target == null || !target.isAlive() || this.distanceTo(target) > 12.0F) {
+            return;
+        }
+        this.anchorCooldown = 160; // 8s
+        this.level().playSound(null, this.blockPosition(), ModSounds.CELADOR_ROAR.get(),
+                SoundSource.HOSTILE, 0.7F, 1.8F);
+        if (this.level() instanceof ServerLevel server) {
+            server.sendParticles(ParticleTypes.SONIC_BOOM, this.getX(), this.getY() + 1.2D, this.getZ(),
+                    1, 0.0D, 0.0D, 0.0D, 0.0D);
+        }
+        double speed = target.getDeltaMovement().horizontalDistanceSqr();
+        if (speed > 0.003D) {
+            // Se movio durante el pulso: el Celador lo castiga con un empujon leve.
+            this.getNavigation().moveTo(target, 1.25D);
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0));
+        }
     }
 
     /** El Celador jamas se desvanece: es un jefe. */

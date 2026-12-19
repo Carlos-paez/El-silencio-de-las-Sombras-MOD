@@ -108,12 +108,14 @@ public class AmbushHandler {
                 continue;
             }
             AMBUSH_SILENCED_UNTIL.remove(player.getUUID());
-            // La presencia acumulada aumenta la probabilidad de emboscada (+50% al maximo),
-            // el rencor del nemesis suma hasta otro +50 % y las noches especiales multiplican.
-            float presenceBoost = 1.0F + (PresenceHandler.getLevel(player) / (float) PresenceHandler.MAX) * 0.5F;
-            float nemesisBoost = 1.0F + NemesisHandler.fraction(player) * 0.5F;
+            // La presencia y el rencor suman probabilidad (aditivo) y la noche
+            // multiplica con techo blando: mantiene la tension sin volverse garantizado.
+            float presenceFrac = PresenceHandler.getLevel(player) / (float) PresenceHandler.MAX;
+            float nemesisFrac = NemesisHandler.fraction(player);
             float nightBoost = NightEventsHandler.ambushMultiplier(level);
-            if (player.getRandom().nextFloat() > Math.min(1.0F, chance * presenceBoost * nemesisBoost * nightBoost)) {
+            float nightFactor = 1.0F + (nightBoost - 1.0F) * 0.6F;
+            float combined = chance * (1.0F + presenceFrac * 0.35F + nemesisFrac * 0.35F) * nightFactor;
+            if (player.getRandom().nextFloat() > Math.min(0.85F, combined)) {
                 continue;
             }
 
