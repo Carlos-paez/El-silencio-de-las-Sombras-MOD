@@ -78,7 +78,7 @@ public class RitualHandler {
             return;
         }
 
-        event.setCanceled(true);
+        event.setImpactResult(ProjectileImpactEvent.ImpactResult.STOP_AT_CURRENT_NO_DAMAGE);
         pearl.discard();
 
         ElSilenteMod.LOGGER.info("[El Silente] Ritual de invocaci��n completado en {} por {}",
