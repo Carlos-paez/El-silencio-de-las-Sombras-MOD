@@ -123,6 +123,84 @@ public class SabuesoTerrorEntity extends Monster {
                 this.trackTicks = 200;
             }
         }
+
+        // Escalada tipo arana: si choca contra una pared/torre y el objetivo esta arriba, trepa.
+        if (this.onClimbable()) {
+            LivingEntity t = this.getTarget();
+            double targetY = t != null ? t.getY()
+                    : (this.lastKnownPlayerPos != null ? (double) this.lastKnownPlayerPos.getY() : this.getY());
+            if (targetY > this.getY() + 0.5D) {
+                Vec3 motion = this.getDeltaMovement();
+                this.setDeltaMovement(motion.x, Math.max(motion.y, 0.16D), motion.z);
+            }
+        }
+
+        // Si el objetivo esta arriba (torre), empuja hacia su XZ para chocar la pared y trepar,
+        // incluso cuando el pathfinding no encuentra ruta vertical.
+        if (ElSilenteConfig.COMMON.sabuesoClimbEnabled.get()) {
+            LivingEntity t = this.getTarget();
+            double tx;
+            double tz;
+            double ty;
+            boolean hasTarget;
+            if (t != null && t.isAlive()) {
+                tx = t.getX();
+                tz = t.getZ();
+                ty = t.getY();
+                hasTarget = true;
+            } else if (this.lastKnownPlayerPos != null && this.trackTicks > 0) {
+                tx = this.lastKnownPlayerPos.getX() + 0.5D;
+                tz = this.lastKnownPlayerPos.getZ() + 0.5D;
+                ty = this.lastKnownPlayerPos.getY();
+                hasTarget = true;
+            } else {
+                tx = tz = ty = 0.0D;
+                hasTarget = false;
+            }
+            if (hasTarget) {
+                double dy = ty - this.getY();
+                double dx = tx - this.getX();
+                double dz = tz - this.getZ();
+                double horiz = Math.sqrt(dx * dx + dz * dz);
+                if (dy > 1.0D && horiz < 8.0D) {
+                    // Objetivo justo encima: empuja hacia una pared cercana para iniciar la escalada.
+                    double ax = dx;
+                    double az = dz;
+                    if (horiz < 0.8D) {
+                        Vec3 look = this.getLookAngle();
+                        ax = look.x;
+                        az = look.z;
+                        double al = Math.sqrt(ax * ax + az * az);
+                        if (al < 0.001D) {
+                            ax = this.getDirection().getStepX();
+                            az = this.getDirection().getStepZ();
+                            al = Math.sqrt(ax * ax + az * az);
+                        }
+                        if (al > 0.001D) {
+                            ax = ax / al;
+                            az = az / al;
+                        }
+                        tx = this.getX() + ax * 2.0D;
+                        tz = this.getZ() + az * 2.0D;
+                    }
+                    // Mantenerlo empujando contra la base/pared de la torre.
+                    this.getMoveControl().setWantedPosition(tx, this.getY(), tz, 1.2D);
+                    this.getLookControl().setLookAt(tx, this.getY() + 1.0D, tz, 30.0F, 30.0F);
+                    if (this.horizontalCollision) {
+                        Vec3 motion = this.getDeltaMovement();
+                        this.setDeltaMovement(motion.x, Math.max(motion.y, 0.18D), motion.z);
+                    } else {
+                        double hl = Math.sqrt(ax * ax + az * az);
+                        if (hl > 0.001D) {
+                            double nx = ax / hl;
+                            double nz = az / hl;
+                            Vec3 motion = this.getDeltaMovement();
+                            this.setDeltaMovement(motion.x + nx * 0.03D, motion.y, motion.z + nz * 0.03D);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     @Override
@@ -157,6 +235,61 @@ public class SabuesoTerrorEntity extends Monster {
 
     @Override
     public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+        return false;
+    }
+
+    @Override
+    public boolean onClimbable() {
+        return ElSilenteConfig.COMMON.sabuesoClimbEnabled.get() && this.horizontalCollision;
+    }
+
+    /** Prioriza trepar cuando el objetivo esta arriba y hay pared/torre delante. */
+    private boolean shouldPreferClimb(LivingEntity target) {
+        if (!ElSilenteConfig.COMMON.sabuesoClimbEnabled.get()) {
+            return false;
+        }
+        double dy = 0.0D;
+        boolean hasTargetInfo = false;
+        if (target != null && target.isAlive()) {
+            dy = target.getY() - this.getY();
+            hasTargetInfo = true;
+        } else if (this.lastKnownPlayerPos != null && this.trackTicks > 0) {
+            dy = (double) this.lastKnownPlayerPos.getY() - this.getY();
+            hasTargetInfo = true;
+        }
+        // Torre/cima: si el objetivo esta claramente arriba, trepa antes de romper la base.
+        if (hasTargetInfo && dy > 1.0D) {
+            return this.horizontalCollision || this.hasClimbableWallAhead();
+        }
+        // Ya trepando y el objetivo sigue arriba.
+        if (hasTargetInfo && dy > 0.5D && this.horizontalCollision) {
+            return true;
+        }
+        // Sin info de altura, pero pegado a pared: mejor trepar que romper a ciegas.
+        return !hasTargetInfo && this.horizontalCollision;
+    }
+
+    private boolean hasClimbableWallAhead() {
+        Vec3 look = this.getLookAngle();
+        double len = Math.sqrt(look.x * look.x + look.z * look.z);
+        double dx = len > 0.001D ? look.x / len : this.getDirection().getStepX();
+        double dz = len > 0.001D ? look.z / len : this.getDirection().getStepZ();
+        BlockPos base = this.blockPosition();
+        BlockPos front = BlockPos.containing(this.getX() + dx * 0.8D, this.getY(), this.getZ() + dz * 0.8D);
+        for (int dy = 0; dy <= 1; dy++) {
+            BlockState st = this.level().getBlockState(front.above(dy));
+            if (!st.isAir() && st.getDestroySpeed(this.level(), front.above(dy)) >= 0.0F) {
+                return true;
+            }
+        }
+        // tambien revisa el bloque justo frente segun la direccion cardinal
+        BlockPos front2 = base.relative(this.getDirection());
+        for (int dy = 0; dy <= 1; dy++) {
+            BlockState st = this.level().getBlockState(front2.above(dy));
+            if (!st.isAir() && st.getDestroySpeed(this.level(), front2.above(dy)) >= 0.0F) {
+                return true;
+            }
+        }
         return false;
     }
 
@@ -256,7 +389,15 @@ public class SabuesoTerrorEntity extends Monster {
                     this.repath = dist > 256.0D ? 20 : 10;
                     this.mob.getNavigation().moveTo(target, speed);
                 }
-                // Aullido/gruñido corto al acercarse.
+                // Si el objetivo esta arriba (torre), forzar avance hacia su XZ para chocar y trepar.
+                double dy = target.getY() - this.mob.getY();
+                double dx = target.getX() - this.mob.getX();
+                double dz = target.getZ() - this.mob.getZ();
+                double horiz = Math.sqrt(dx * dx + dz * dz);
+                if (ElSilenteConfig.COMMON.sabuesoClimbEnabled.get() && dy > 1.0D && horiz < 8.0D) {
+                    this.mob.getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), speed);
+                }
+                // Aullido/grunido corto al acercarse.
                 if (dist < 100.0D && this.mob.tickCount % 60 == 0) {
                     this.mob.level().playSound(null, this.mob.blockPosition(), ModSounds.SHADOW_IDLE.get(),
                             SoundSource.HOSTILE, 0.8F, 0.35F);
@@ -272,6 +413,13 @@ public class SabuesoTerrorEntity extends Monster {
             if (--this.repath <= 0) {
                 this.repath = 15;
                 this.mob.getNavigation().moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 1.1D);
+            }
+            double dy = pos.getY() - this.mob.getY();
+            double dx = (pos.getX() + 0.5D) - this.mob.getX();
+            double dz = (pos.getZ() + 0.5D) - this.mob.getZ();
+            double horiz = Math.sqrt(dx * dx + dz * dz);
+            if (ElSilenteConfig.COMMON.sabuesoClimbEnabled.get() && dy > 1.0D && horiz < 8.0D) {
+                this.mob.getMoveControl().setWantedPosition(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 1.1D);
             }
             if (this.mob.distanceToSqr(Vec3.atCenterOf(pos)) <= 6.25D) {
                 this.mob.trackTicks = Math.min(this.mob.trackTicks, 40);
@@ -332,6 +480,10 @@ public class SabuesoTerrorEntity extends Monster {
             if ((target == null || !target.isAlive()) && (trackPos == null || this.mob.trackTicks <= 0)) {
                 return false;
             }
+            // Si puede trepar hacia el objetivo (torre/pared), prioriza escalar y no romper.
+            if (this.mob.shouldPreferClimb(target)) {
+                return false;
+            }
             if (target != null && this.mob.distanceToSqr(target) > 1600.0D) {
                 return false;
             }
@@ -358,6 +510,9 @@ public class SabuesoTerrorEntity extends Monster {
             }
             LivingEntity target = this.mob.getTarget();
             if (target == null && (this.mob.lastKnownPlayerPos == null || this.mob.trackTicks <= 0)) {
+                return false;
+            }
+            if (this.mob.shouldPreferClimb(target)) {
                 return false;
             }
             if (this.targetPos == null) {

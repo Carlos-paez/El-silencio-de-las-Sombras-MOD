@@ -88,6 +88,7 @@ public final class ElSilenteConfig {
         public final ForgeConfigSpec.BooleanValue madreTetherEnabled;
         public final ForgeConfigSpec.BooleanValue madreInterruptibleAbsorbEnabled;
         public final ForgeConfigSpec.BooleanValue sabuesoBlockBreakEnabled;
+        public final ForgeConfigSpec.BooleanValue sabuesoClimbEnabled;
 
         // --- Eventos de noche (NightEventsHandler) ---
         public final ForgeConfigSpec.BooleanValue nightEventsEnabled;
@@ -264,6 +265,10 @@ public final class ElSilenteConfig {
             sabuesoBlockBreakEnabled = builder
                     .comment("El Sabueso de las Sombras puede romper tierra, madera y adoquin golpeandolos (progresivo, sin instaminar).")
                     .define("sabuesoBlockBreakEnabled", true);
+
+            sabuesoClimbEnabled = builder
+                    .comment("El Sabueso de las Sombras puede trepar paredes/torres al colisionar (tipo arana) para alcanzar al jugador.")
+                    .define("sabuesoClimbEnabled", true);
 
             builder.pop();
         }
