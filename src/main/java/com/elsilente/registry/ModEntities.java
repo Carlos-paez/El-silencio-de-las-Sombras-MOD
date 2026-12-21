@@ -4,6 +4,7 @@ import com.elsilente.ElSilenteMod;
 import com.elsilente.entity.CeladorEntity;
 import com.elsilente.entity.ElSilenteEntity;
 import com.elsilente.entity.MadreCenizasEntity;
+import com.elsilente.entity.SabuesoTerrorEntity;
 import com.elsilente.entity.SombraDebilEntity;
 import com.elsilente.entity.UmbralEntity;
 import net.minecraft.world.entity.EntityType;
@@ -69,6 +70,14 @@ public class ModEntities {
                     .clientTrackingRange(10)
                     .build("elsilente:madre_cenizas"));
 
+    /** Sabueso de las Sombras: depredador del reino que caza sombras y silentes; rompe bloques. */
+    public static final RegistryObject<EntityType<SabuesoTerrorEntity>> SABUESO_SOMBRAS = ENTITIES.register("sabueso_sombras",
+            () -> EntityType.Builder
+                    .of(SabuesoTerrorEntity::new, MobCategory.MONSTER)
+                    .sized(0.8F, 1.6F)
+                    .clientTrackingRange(10)
+                    .build("elsilente:sabueso_sombras"));
+
     public static void register(IEventBus bus) {
         ENTITIES.register(bus);
     }
@@ -80,6 +89,7 @@ public class ModEntities {
         event.put(SILENTE_VERDADERO.get(), ElSilenteEntity.createRealmAttributes().build());
         event.put(CELADOR.get(), CeladorEntity.createAttributes().build());
         event.put(MADRE_CENIZAS.get(), MadreCenizasEntity.createAttributes().build());
+        event.put(SABUESO_SOMBRAS.get(), SabuesoTerrorEntity.createAttributes().build());
     }
 
     public static void registerSpawnPlacements() {
@@ -123,5 +133,10 @@ public class ModEntities {
                 SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 (type, level, spawnType, pos, random) -> spawnType != MobSpawnType.NATURAL);
+        // Sabueso de las Sombras: spawn natural raro en el Overworld.
+        SpawnPlacements.register(SABUESO_SOMBRAS.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                SabuesoTerrorEntity::checkSpawnRules);
     }
 }

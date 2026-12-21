@@ -43,6 +43,7 @@ public class ClientSetup {
         // Jefes del reino de las sombras (§17).
         event.registerEntityRenderer(ModEntities.CELADOR.get(), CeladorRenderer::new);
         event.registerEntityRenderer(ModEntities.MADRE_CENIZAS.get(), MadreCenizasRenderer::new);
+        event.registerEntityRenderer(ModEntities.SABUESO_SOMBRAS.get(), SabuesoSombrasRenderer::new);
     }
 
     @SubscribeEvent
@@ -59,5 +60,6 @@ public class ClientSetup {
         event.registerLayerDefinition(UmbralModel.LAYER, UmbralModel::createBodyLayer);
         event.registerLayerDefinition(CeladorModel.LAYER, CeladorModel::createBodyLayer);
         event.registerLayerDefinition(MadreCenizasModel.LAYER, MadreCenizasModel::createBodyLayer);
+        event.registerLayerDefinition(SabuesoSombrasModel.LAYER, SabuesoSombrasModel::createBodyLayer);
     }
 }

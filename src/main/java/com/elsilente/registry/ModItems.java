@@ -118,6 +118,10 @@ public class ModItems {
     public static final RegistryObject<Item> MADRE_CENIZAS_SPAWN_EGG = ITEMS.register("madre_cenizas_spawn_egg",
             () -> new ForgeSpawnEggItem(() -> ModEntities.MADRE_CENIZAS.get(), 0x1A0E2E, 0x8E44AD, new Item.Properties()));
 
+    /** Sabueso de las Sombras: depredador raro del reino. */
+    public static final RegistryObject<Item> SABUESO_SOMBRAS_SPAWN_EGG = ITEMS.register("sabueso_sombras_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> ModEntities.SABUESO_SOMBRAS.get(), 0x1B0F14, 0x7A2E2E, new Item.Properties()));
+
     /** Nucleo del Celador: drop del jefe; reliquia de su guardia rota. */
     public static final RegistryObject<Item> NUCLEO_CELADOR = ITEMS.register("nucleo_celador",
             () -> new TrofeoJefeItem(new Item.Properties(), "elsilente.tooltip.nucleo"));

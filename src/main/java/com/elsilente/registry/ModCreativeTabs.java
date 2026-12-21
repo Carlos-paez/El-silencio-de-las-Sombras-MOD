@@ -48,6 +48,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.SILENTE_VERDADERO_SPAWN_EGG.get());
                         output.accept(ModItems.CELADOR_SPAWN_EGG.get());
                         output.accept(ModItems.MADRE_CENIZAS_SPAWN_EGG.get());
+                        output.accept(ModItems.SABUESO_SOMBRAS_SPAWN_EGG.get());
                     })
                     .build());
 

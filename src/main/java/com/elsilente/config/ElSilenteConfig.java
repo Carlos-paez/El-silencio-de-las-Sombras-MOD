@@ -87,6 +87,7 @@ public final class ElSilenteConfig {
         public final ForgeConfigSpec.BooleanValue celadorAnchorPulseEnabled;
         public final ForgeConfigSpec.BooleanValue madreTetherEnabled;
         public final ForgeConfigSpec.BooleanValue madreInterruptibleAbsorbEnabled;
+        public final ForgeConfigSpec.BooleanValue sabuesoBlockBreakEnabled;
 
         // --- Eventos de noche (NightEventsHandler) ---
         public final ForgeConfigSpec.BooleanValue nightEventsEnabled;
@@ -259,6 +260,10 @@ public final class ElSilenteConfig {
             madreInterruptibleAbsorbEnabled = builder
                     .comment("La absorcion de sombras de la Madre puede interrumpirse con dano suficiente.")
                     .define("madreInterruptibleAbsorbEnabled", true);
+
+            sabuesoBlockBreakEnabled = builder
+                    .comment("El Sabueso de las Sombras puede romper tierra, madera y adoquin golpeandolos (progresivo, sin instaminar).")
+                    .define("sabuesoBlockBreakEnabled", true);
 
             builder.pop();
         }
