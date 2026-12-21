@@ -10,11 +10,18 @@
           "functions": [
             {
               "function": "minecraft:set_count",
-              "count": { "type": "minecraft:uniform", "min": 2.0, "max": 4.0 }
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2.0,
+                "max": 4.0
+              }
             },
             {
               "function": "minecraft:limit_count",
-              "limit": { "min": 2, "max": 4 }
+              "limit": {
+                "min": 2,
+                "max": 4
+              }
             }
           ]
         }
@@ -35,11 +42,18 @@
           "functions": [
             {
               "function": "minecraft:set_count",
-              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 3.0 }
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 3.0
+              }
             },
             {
               "function": "minecraft:limit_count",
-              "limit": { "min": 1, "max": 3 }
+              "limit": {
+                "min": 1,
+                "max": 3
+              }
             }
           ]
         },
@@ -55,11 +69,18 @@
           "functions": [
             {
               "function": "minecraft:set_count",
-              "count": { "type": "minecraft:uniform", "min": 2.0, "max": 4.0 }
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2.0,
+                "max": 4.0
+              }
             },
             {
               "function": "minecraft:limit_count",
-              "limit": { "min": 2, "max": 4 }
+              "limit": {
+                "min": 2,
+                "max": 4
+              }
             }
           ]
         },
@@ -70,13 +91,40 @@
           "functions": [
             {
               "function": "minecraft:set_count",
-              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 3.0 }
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 3.0
+              }
             },
             {
               "function": "minecraft:limit_count",
-              "limit": { "min": 1, "max": 3 }
+              "limit": {
+                "min": 1,
+                "max": 3
+              }
             }
           ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{title:\"Nota bajo la ceniza\",author:\"alguien que no volvio\",resolved:1b,pages:['{\"text\":\"Ya no hay dia ni noche.  El Rey no grita. El Rey escucha. Cada paso que das aqui lo escribes en su silencio.\"}','{\"text\":\"La Madre no era un monstruo. Era quien cuidaba a los que no pudieron volver.  Ahora los devora para que no se apaguen.\"}','{\"text\":\"Si llevas el sello, no es porque venciste.  Es porque el reino ya no sabe que hacer contigo.\"}']}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 4
         }
       ]
     }
