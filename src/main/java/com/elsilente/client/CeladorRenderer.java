@@ -1,29 +1,22 @@
 package com.elsilente.client;
 
-import com.elsilente.ElSilenteMod;
 import com.elsilente.entity.CeladorEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.ResourceLocation;
+import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Renderer de El Celador: jefe encorazado (hitbox 2.6 bloques, escala 1.25). */
-public class CeladorRenderer extends MobRenderer<CeladorEntity, CeladorModel> {
-
-    private static final ResourceLocation TEXTURE =
-            new ResourceLocation(ElSilenteMod.MODID, "textures/entity/celador.png");
+/** Renderer de El Celador: jefe encorazado (escala 1.25). */
+public class CeladorRenderer extends GeoEntityRenderer<CeladorEntity> {
 
     public CeladorRenderer(EntityRendererProvider.Context context) {
-        super(context, new CeladorModel(context.bakeLayer(CeladorModel.LAYER)), 0.7F);
+        super(context, new CeladorGeoModel());
+        this.shadowRadius = 0.7F;
     }
 
     @Override
-    public ResourceLocation getTextureLocation(CeladorEntity entity) {
-        return TEXTURE;
-    }
-
-    @Override
-    protected void scale(CeladorEntity entity, PoseStack poseStack, float partialTick) {
+    protected void applyRotations(CeladorEntity animatable, PoseStack poseStack, float ageInTicks,
+                                  float rotationYaw, float partialTick) {
+        super.applyRotations(animatable, poseStack, ageInTicks, rotationYaw, partialTick);
         poseStack.scale(1.25F, 1.25F, 1.25F);
     }
 }

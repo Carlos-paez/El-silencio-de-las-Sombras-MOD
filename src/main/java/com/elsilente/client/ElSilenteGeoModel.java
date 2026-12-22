@@ -23,6 +23,9 @@ import software.bernie.geckolib.model.GeoModel;
  *   (16,48)-(36,57) mano izquierda 5x4x5 -> (21,53)-(26,57)
  *
  * OJO: si cambia el modelo geo, hay que actualizar scripts/generate_assets.py.
+ *
+ * Variante de reino (Silente Verdadero): usa geo/textura propios, pero reutiliza
+ * las animaciones de el_silente porque los huesos principales son compatibles.
  */
 public class ElSilenteGeoModel extends GeoModel<ElSilenteEntity> {
 
@@ -33,18 +36,24 @@ public class ElSilenteGeoModel extends GeoModel<ElSilenteEntity> {
     private static final ResourceLocation ANIMATIONS = new ResourceLocation(ElSilenteMod.MODID,
             "animations/el_silente.animation.json");
 
+    private static final ResourceLocation REALM_MODEL = new ResourceLocation(ElSilenteMod.MODID,
+            "geo/models/entity/silente_verdadero.geo.json");
+    private static final ResourceLocation REALM_TEXTURE = new ResourceLocation(ElSilenteMod.MODID,
+            "textures/entity/silente_verdadero.png");
+
     @Override
     public ResourceLocation getModelResource(ElSilenteEntity animatable) {
-        return MODEL;
+        return animatable.isRealmVariant() ? REALM_MODEL : MODEL;
     }
 
     @Override
     public ResourceLocation getTextureResource(ElSilenteEntity animatable) {
-        return TEXTURE;
+        return animatable.isRealmVariant() ? REALM_TEXTURE : TEXTURE;
     }
 
     @Override
     public ResourceLocation getAnimationResource(ElSilenteEntity animatable) {
+        // Mismos nombres de huesos clave => reutiliza animaciones existentes.
         return ANIMATIONS;
     }
 }

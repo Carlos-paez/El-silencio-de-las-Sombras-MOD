@@ -25,6 +25,10 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
  * EL CELADOR - jefe del reino de las sombras.
@@ -44,12 +48,14 @@ import net.minecraft.world.phys.Vec3;
  *
  * Invocable en el reino (BossInvocationHandler); no aparece nunca natural.
  */
-public class CeladorEntity extends Monster {
+public class CeladorEntity extends Monster implements GeoEntity {
 
     private final ServerBossEvent bossEvent = new ServerBossEvent(
             Component.translatable("entity.elsilente.celador"),
             BossEvent.BossBarColor.RED,
             BossEvent.BossBarOverlay.NOTCHED_10);
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     /** Guardia maxima: cada punto de dano recibido la gasta. */
     private static final float MAX_GUARD = 120.0F;
@@ -412,5 +418,15 @@ public class CeladorEntity extends Monster {
     @Override
     public int getExperienceReward() {
         return 150;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        // Sin animaciones por ahora; el modelo se renderiza en pose base.
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.geoCache;
     }
 }

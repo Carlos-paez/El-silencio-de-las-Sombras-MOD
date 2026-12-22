@@ -27,6 +27,10 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 
@@ -47,12 +51,14 @@ import java.util.List;
  *
  * Invocable en el reino (BossInvocationHandler); no aparece nunca natural.
  */
-public class MadreCenizasEntity extends Monster {
+public class MadreCenizasEntity extends Monster implements GeoEntity {
 
     private final ServerBossEvent bossEvent = new ServerBossEvent(
             Component.translatable("entity.elsilente.madre_cenizas"),
             BossEvent.BossBarColor.PURPLE,
             BossEvent.BossBarOverlay.NOTCHED_10);
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     /** Radio en el que sus sombras la curan (bloques). */
     private static final double HEAL_RADIUS = 16.0D;
@@ -505,5 +511,15 @@ public class MadreCenizasEntity extends Monster {
     @Override
     public int getExperienceReward() {
         return 150;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        // Sin animaciones por ahora; el modelo se renderiza en pose base.
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.geoCache;
     }
 }

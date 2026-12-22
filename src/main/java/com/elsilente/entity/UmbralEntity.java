@@ -36,6 +36,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.PacketDistributor;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 
@@ -53,12 +57,14 @@ import java.util.List;
  *
  * Solo se invoca con el ritual de medianoche (RitualHandler).
  */
-public class UmbralEntity extends Monster {
+public class UmbralEntity extends Monster implements GeoEntity {
 
     private final ServerBossEvent bossEvent = new ServerBossEvent(
             Component.translatable("entity.elsilente.umbral"),
             BossEvent.BossBarColor.PURPLE,
             BossEvent.BossBarOverlay.NOTCHED_10);
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     private int shadowSummonTimer = 100;
     private int silenteSummonTimer = 300;
@@ -417,5 +423,15 @@ public class UmbralEntity extends Monster {
     @Override
     public int getExperienceReward() {
         return 100;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        // Sin animaciones por ahora; el modelo se renderiza en pose base.
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.geoCache;
     }
 }

@@ -30,6 +30,13 @@ public class ElSilenteRenderer extends GeoEntityRenderer<ElSilenteEntity> {
     private static final ResourceLocation EYES_ANGRY =
             new ResourceLocation(ElSilenteMod.MODID, "textures/entity/el_silente_eyes_angry.png");
 
+    private static final ResourceLocation REALM_TEXTURE =
+            new ResourceLocation(ElSilenteMod.MODID, "textures/entity/silente_verdadero.png");
+    private static final ResourceLocation REALM_EYES =
+            new ResourceLocation(ElSilenteMod.MODID, "textures/entity/silente_verdadero_eyes.png");
+    private static final ResourceLocation REALM_EYES_ANGRY =
+            new ResourceLocation(ElSilenteMod.MODID, "textures/entity/silente_verdadero_eyes_angry.png");
+
     public ElSilenteRenderer(EntityRendererProvider.Context context) {
         super(context, new ElSilenteGeoModel());
         this.addRenderLayer(new EyesLayer(this));
@@ -37,7 +44,7 @@ public class ElSilenteRenderer extends GeoEntityRenderer<ElSilenteEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(ElSilenteEntity animatable) {
-        return TEXTURE;
+        return animatable.isRealmVariant() ? REALM_TEXTURE : TEXTURE;
     }
 
     @Override
@@ -73,7 +80,10 @@ public class ElSilenteRenderer extends GeoEntityRenderer<ElSilenteEntity> {
         public void render(PoseStack poseStack, ElSilenteEntity animatable, BakedGeoModel model,
                            RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer,
                            float partialTick, int packedLight, int packedOverlay) {
-            RenderType eyesType = RenderType.eyes(animatable.isAggro() ? EYES_ANGRY : EYES);
+            ResourceLocation eyes = animatable.isRealmVariant()
+                    ? (animatable.isAggro() ? REALM_EYES_ANGRY : REALM_EYES)
+                    : (animatable.isAggro() ? EYES_ANGRY : EYES);
+            RenderType eyesType = RenderType.eyes(eyes);
             VertexConsumer eyesBuffer = bufferSource.getBuffer(eyesType);
             // 15728640 (0xF000F0): luz maxima, igual que AutoGlowingGeoLayer.
             this.getRenderer().reRender(model, poseStack, bufferSource, animatable, eyesType,
