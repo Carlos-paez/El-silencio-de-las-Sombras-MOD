@@ -464,6 +464,7 @@ public class SabuesoTerrorEntity extends Monster {
         private int breakProgress; // 0..240 (interno), se mapea a 0..9 para el crack
         private int lastCrackStage = -1;
         private int stuckTicks;
+        private int stuckClimbTicks;
 
         BreakBlocksToReachTargetGoal(SabuesoTerrorEntity mob) {
             this.mob = mob;
@@ -480,17 +481,34 @@ public class SabuesoTerrorEntity extends Monster {
             if ((target == null || !target.isAlive()) && (trackPos == null || this.mob.trackTicks <= 0)) {
                 return false;
             }
-            // Si puede trepar hacia el objetivo (torre/pared), prioriza escalar y no romper.
-            if (this.mob.shouldPreferClimb(target)) {
-                return false;
-            }
-            if (target != null && this.mob.distanceToSqr(target) > 1600.0D) {
-                return false;
-            }
             if (this.mob.getNavigation().isDone()) {
                 this.stuckTicks++;
             } else {
                 this.stuckTicks = Math.max(0, this.stuckTicks - 1);
+            }
+
+            // Si esta trepando hacia un objetivo arriba, solo rompe si un techo/voladizo
+            // bloquea la subida (no rompe la base de la torre).
+            if (this.mob.shouldPreferClimb(target)) {
+                if (this.isClimbBlockedByCeiling(target)) {
+                    this.stuckClimbTicks++;
+                } else {
+                    this.stuckClimbTicks = Math.max(0, this.stuckClimbTicks - 1);
+                }
+                if (this.stuckClimbTicks < 6) {
+                    return false;
+                }
+                BlockPos ceiling = findCeilingBlock(target);
+                if (ceiling == null) {
+                    return false;
+                }
+                this.targetPos = ceiling;
+                return true;
+            }
+            this.stuckClimbTicks = 0;
+
+            if (target != null && this.mob.distanceToSqr(target) > 1600.0D) {
+                return false;
             }
             BlockPos found = findBlockAhead(target);
             if (found == null && this.stuckTicks >= 6) {
@@ -513,7 +531,9 @@ public class SabuesoTerrorEntity extends Monster {
                 return false;
             }
             if (this.mob.shouldPreferClimb(target)) {
-                return false;
+                if (!this.isClimbBlockedByCeiling(target)) {
+                    return false;
+                }
             }
             if (this.targetPos == null) {
                 return false;
@@ -540,6 +560,7 @@ public class SabuesoTerrorEntity extends Monster {
             this.breakProgress = 0;
             this.lastCrackStage = -1;
             this.stuckTicks = 0;
+            this.stuckClimbTicks = 0;
         }
 
         @Override
@@ -609,6 +630,65 @@ public class SabuesoTerrorEntity extends Monster {
             }
         }
 
+        private boolean isClimbBlockedByCeiling(LivingEntity target) {
+            if (!this.mob.horizontalCollision) {
+                return false;
+            }
+            double dy = 0.0D;
+            boolean hasTarget = false;
+            if (target != null && target.isAlive()) {
+                dy = target.getY() - this.mob.getY();
+                hasTarget = true;
+            } else if (this.mob.lastKnownPlayerPos != null && this.mob.trackTicks > 0) {
+                dy = (double) this.mob.lastKnownPlayerPos.getY() - this.mob.getY();
+                hasTarget = true;
+            }
+            if (!hasTarget || dy <= 1.0D) {
+                return false;
+            }
+            return findCeilingBlock(target) != null;
+        }
+
+        private BlockPos findCeilingBlock(LivingEntity target) {
+            BlockPos base = this.mob.blockPosition();
+            net.minecraft.core.Direction facing = this.mob.getDirection();
+            Vec3 dir;
+            if (target != null) {
+                dir = target.position().subtract(this.mob.position());
+            } else if (this.mob.lastKnownPlayerPos != null) {
+                dir = Vec3.atCenterOf(this.mob.lastKnownPlayerPos).subtract(this.mob.position());
+            } else {
+                dir = this.mob.getLookAngle();
+            }
+            if (dir.lengthSqr() < 0.0001D) {
+                dir = this.mob.getLookAngle();
+            }
+            Vec3 norm = dir.normalize();
+            int dx = (int) Math.round(norm.x);
+            int dz = (int) Math.round(norm.z);
+            if (dx == 0 && Math.abs(norm.x) > 0.25D) dx = norm.x > 0 ? 1 : -1;
+            if (dz == 0 && Math.abs(norm.z) > 0.25D) dz = norm.z > 0 ? 1 : -1;
+
+            BlockPos[] candidates = new BlockPos[] {
+                    base.above(2),
+                    base.offset(dx, 2, dz),
+                    base.relative(facing).above(2),
+                    base.offset(dx, 1, dz),
+                    base.relative(facing).above(),
+                    base.above()
+            };
+            for (BlockPos pos : candidates) {
+                if (this.mob.distanceToSqr(Vec3.atCenterOf(pos)) > 9.0D) {
+                    continue;
+                }
+                BlockState st = this.mob.level().getBlockState(pos);
+                if (canBreakBlock(this.mob.level(), pos, st)) {
+                    return pos;
+                }
+            }
+            return null;
+        }
+
         private BlockPos findBlockAhead(LivingEntity target) {
             Vec3 dir;
             if (target != null) {
@@ -623,12 +703,19 @@ public class SabuesoTerrorEntity extends Monster {
             }
             Vec3 norm = dir.normalize();
             BlockPos base = this.mob.blockPosition();
+            double dyTarget = 0.0D;
+            if (target != null) {
+                dyTarget = target.getY() - this.mob.getY();
+            } else if (this.mob.lastKnownPlayerPos != null) {
+                dyTarget = (double) this.mob.lastKnownPlayerPos.getY() - this.mob.getY();
+            }
+            int maxDy = dyTarget > 1.0D ? 2 : 1;
             for (int dist = 1; dist <= 2; dist++) {
                 int dx = (int) Math.round(norm.x * dist);
                 int dz = (int) Math.round(norm.z * dist);
                 if (dx == 0 && Math.abs(norm.x) > 0.3D) dx = norm.x > 0 ? 1 : -1;
                 if (dz == 0 && Math.abs(norm.z) > 0.3D) dz = norm.z > 0 ? 1 : -1;
-                for (int dy = 0; dy <= 1; dy++) {
+                for (int dy = 0; dy <= maxDy; dy++) {
                     BlockPos pos = base.offset(dx, dy, dz);
                     BlockState st = this.mob.level().getBlockState(pos);
                     if (canBreakBlock(this.mob.level(), pos, st)) {
@@ -637,7 +724,7 @@ public class SabuesoTerrorEntity extends Monster {
                 }
             }
             net.minecraft.core.Direction facing = this.mob.getDirection();
-            for (int dy = 0; dy <= 1; dy++) {
+            for (int dy = 0; dy <= maxDy; dy++) {
                 BlockPos pos = base.relative(facing).above(dy);
                 BlockState st = this.mob.level().getBlockState(pos);
                 if (canBreakBlock(this.mob.level(), pos, st)) {
