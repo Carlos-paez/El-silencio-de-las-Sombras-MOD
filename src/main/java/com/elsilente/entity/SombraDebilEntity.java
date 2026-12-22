@@ -54,9 +54,9 @@ import java.util.UUID;
  *    fuera de su cono de mirada; maximo 6 por jugador.
  *  - Solo ataca si el jugador esta a menos de 8 bloques: 1 corazon (2 HP) cada
  *    3 segundos (60 ticks).
- *  - Invulnerable a todo salvo el arma simbolica (elsilente:simbolo_alba).
- *    Excepcion: las que invoca La Madre de Cenizas son mortales con
- *    cualquier arma y no se disipan por luz.
+ *  - Invulnerable a todo salvo el arma simbolica (elsilente:simbolo_alba) y
+ *    el Sabueso de las Sombras, que las caza. Excepcion: las que invoca La
+ *    Madre de Cenizas son mortales con cualquier arma y no se disipan por luz.
  *  - Se disipa con una fuente de luz (luz >= 8) cerca de donde pisa.
  *  - Acumula el dano infligido: al llegar a 10 HP evoluciona en un El Silente
  *    que entra directamente en persecucion.
@@ -146,6 +146,10 @@ public class SombraDebilEntity extends PathfinderMob {
             return false;
         }
         Entity attacker = source.getEntity();
+        // El Sabueso de las Sombras las caza: sus garras si pueden herirlas.
+        if (attacker instanceof SabuesoTerrorEntity) {
+            return false;
+        }
         if (attacker instanceof Player player) {
             if (player.getMainHandItem().is(ModItems.SIMBOLO_ALBA.get())
                     || player.getOffhandItem().is(ModItems.SIMBOLO_ALBA.get())) {

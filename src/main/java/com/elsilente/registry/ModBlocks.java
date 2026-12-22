@@ -1,6 +1,7 @@
 package com.elsilente.registry;
 
 import com.elsilente.ElSilenteMod;
+import com.elsilente.block.LinternaSombrasBlock;
 import com.elsilente.block.LineaSalBlock;
 import com.elsilente.block.PortalUmbralBlock;
 import com.elsilente.block.TrofeoUmbralBlock;
@@ -34,6 +35,13 @@ public class ModBlocks {
                     .noOcclusion()));
 
     /** Grieta del Umbral (§13): portal al reino de las sombras. */
+    /** Linterna de Sombras colocada: luz debil (5) que disipa Sombras cercanas. */
+    public static final RegistryObject<Block> LINTERNA_SOMBRAS = BLOCKS.register("linterna_sombras",
+            () -> new LinternaSombrasBlock(BlockBehaviour.Properties.of()
+                    .strength(0.8F)
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(LinternaSombrasBlock.ENCENDIDA) ? 5 : 0)));
+
     public static final RegistryObject<Block> PORTAL_UMBRAL = BLOCKS.register("portal_umbral",
             () -> new PortalUmbralBlock(BlockBehaviour.Properties.of()
                     .strength(5.0F, 600.0F)

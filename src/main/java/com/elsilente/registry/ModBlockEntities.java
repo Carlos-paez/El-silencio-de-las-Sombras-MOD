@@ -1,6 +1,7 @@
 package com.elsilente.registry;
 
 import com.elsilente.ElSilenteMod;
+import com.elsilente.block.LinternaSombrasBlockEntity;
 import com.elsilente.block.TrofeoUmbralBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -18,6 +19,11 @@ public class ModBlockEntities {
             BLOCK_ENTITIES.register("trofeo_umbral",
                     () -> BlockEntityType.Builder.of(TrofeoUmbralBlockEntity::new,
                             ModBlocks.TROFEO_UMBRAL.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<LinternaSombrasBlockEntity>> LINTERNA_SOMBRAS =
+            BLOCK_ENTITIES.register("linterna_sombras",
+                    () -> BlockEntityType.Builder.of(LinternaSombrasBlockEntity::new,
+                            ModBlocks.LINTERNA_SOMBRAS.get()).build(null));
 
     public static void register(IEventBus bus) {
         BLOCK_ENTITIES.register(bus);

@@ -44,7 +44,7 @@ import java.util.EnumSet;
  *
  * Mecanica especial: rompe bloques golpeandolos de forma progresiva (como un
  * jugador), sin instaminar. Solo puede romper tierra, madera, adoquin y sus
- * variantes.
+ * variantes; tambien cava hacia abajo para desenterrar al jugador.
  */
 public class SabuesoTerrorEntity extends Monster {
 
@@ -240,7 +240,28 @@ public class SabuesoTerrorEntity extends Monster {
 
     @Override
     public boolean onClimbable() {
-        return ElSilenteConfig.COMMON.sabuesoClimbEnabled.get() && this.horizontalCollision;
+        if (!ElSilenteConfig.COMMON.sabuesoClimbEnabled.get() || !this.horizontalCollision) {
+            return false;
+        }
+        // Al excavar hacia abajo no se queda pegado a la pared del pozo como en una escalera.
+        return !this.isTargetBelow();
+    }
+
+    /** True si el objetivo (o su ultima posicion recordada) esta claramente mas abajo. */
+    private boolean isTargetBelow() {
+        return this.targetDownDelta() < -1.0D;
+    }
+
+    /** Diferencia de altura (objetivo - sabueso), usando el rastreo si no lo ve. */
+    private double targetDownDelta() {
+        LivingEntity target = this.getTarget();
+        if (target != null && target.isAlive()) {
+            return target.getY() - this.getY();
+        }
+        if (this.lastKnownPlayerPos != null && this.trackTicks > 0) {
+            return (double) this.lastKnownPlayerPos.getY() - this.getY();
+        }
+        return 0.0D;
     }
 
     /** Prioriza trepar cuando el objetivo esta arriba y hay pared/torre delante. */
@@ -510,6 +531,15 @@ public class SabuesoTerrorEntity extends Monster {
             if (target != null && this.mob.distanceToSqr(target) > 1600.0D) {
                 return false;
             }
+            // Excavacion hacia abajo: si el objetivo esta bajo el sabueso, cava el techo
+            // que pisa antes de intentar romper bloques laterales.
+            if (this.mob.isTargetBelow()) {
+                BlockPos below = findBlockBelow(target);
+                if (below != null) {
+                    this.targetPos = below;
+                    return true;
+                }
+            }
             BlockPos found = findBlockAhead(target);
             if (found == null && this.stuckTicks >= 6) {
                 found = findBlockAround(target);
@@ -578,6 +608,25 @@ public class SabuesoTerrorEntity extends Monster {
             this.mob.getLookControl().setLookAt(
                     this.targetPos.getX() + 0.5D, this.targetPos.getY() + 0.5D, this.targetPos.getZ() + 0.5D,
                     30.0F, 30.0F);
+
+            // Al cavar hacia abajo, ajusta suavemente el XZ hacia el objetivo para
+            // no excavar un pozo paralelo al jugador.
+            if (this.targetPos.getY() < this.mob.getY() - 0.5D) {
+                Vec3 toward = Vec3.ZERO;
+                LivingEntity downTarget = this.mob.getTarget();
+                if (downTarget != null && downTarget.isAlive()) {
+                    toward = new Vec3(downTarget.getX() - this.mob.getX(), 0.0D, downTarget.getZ() - this.mob.getZ());
+                } else if (this.mob.lastKnownPlayerPos != null && this.mob.trackTicks > 0) {
+                    toward = new Vec3(this.mob.lastKnownPlayerPos.getX() + 0.5D - this.mob.getX(), 0.0D,
+                            this.mob.lastKnownPlayerPos.getZ() + 0.5D - this.mob.getZ());
+                }
+                double len = toward.length();
+                if (len > 0.6D) {
+                    Vec3 motion = this.mob.getDeltaMovement();
+                    this.mob.setDeltaMovement(motion.x + toward.x / len * 0.04D, motion.y,
+                            motion.z + toward.z / len * 0.04D);
+                }
+            }
 
             BlockState state = this.mob.level().getBlockState(this.targetPos);
             if (!canBreakBlock(this.mob.level(), this.targetPos, state)) {
@@ -676,6 +725,47 @@ public class SabuesoTerrorEntity extends Monster {
                     base.offset(dx, 1, dz),
                     base.relative(facing).above(),
                     base.above()
+            };
+            for (BlockPos pos : candidates) {
+                if (this.mob.distanceToSqr(Vec3.atCenterOf(pos)) > 9.0D) {
+                    continue;
+                }
+                BlockState st = this.mob.level().getBlockState(pos);
+                if (canBreakBlock(this.mob.level(), pos, st)) {
+                    return pos;
+                }
+            }
+            return null;
+        }
+
+        /** Bloques cavables bajo los pies o en diagonal hacia un objetivo mas abajo. */
+        private BlockPos findBlockBelow(LivingEntity target) {
+            double dyTarget;
+            Vec3 dir;
+            if (target != null && target.isAlive()) {
+                dyTarget = target.getY() - this.mob.getY();
+                dir = target.position().subtract(this.mob.position());
+            } else if (this.mob.lastKnownPlayerPos != null && this.mob.trackTicks > 0) {
+                dyTarget = (double) this.mob.lastKnownPlayerPos.getY() - this.mob.getY();
+                dir = Vec3.atCenterOf(this.mob.lastKnownPlayerPos).subtract(this.mob.position());
+            } else {
+                return null;
+            }
+            if (dyTarget > -1.0D || dir.lengthSqr() < 0.0001D) {
+                return null;
+            }
+            Vec3 norm = dir.normalize();
+            int dx = (int) Math.round(norm.x);
+            int dz = (int) Math.round(norm.z);
+            if (dx == 0 && Math.abs(norm.x) > 0.25D) dx = norm.x > 0 ? 1 : -1;
+            if (dz == 0 && Math.abs(norm.z) > 0.25D) dz = norm.z > 0 ? 1 : -1;
+
+            BlockPos base = this.mob.blockPosition();
+            BlockPos[] candidates = new BlockPos[] {
+                    base.below(),
+                    base.offset(dx, -1, dz),
+                    base.below(2),
+                    base.offset(dx, -2, dz)
             };
             for (BlockPos pos : candidates) {
                 if (this.mob.distanceToSqr(Vec3.atCenterOf(pos)) > 9.0D) {

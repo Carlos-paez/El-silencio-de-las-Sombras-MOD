@@ -10,6 +10,7 @@ import com.elsilente.item.EspejoObsidianaItem;
 import com.elsilente.item.GuadanaSegadorItem;
 import com.elsilente.item.IncensoCalmaItem;
 import com.elsilente.item.LamparaPenitenteItem;
+import com.elsilente.item.LinternaSombrasItem;
 import com.elsilente.item.PergaminoRetornoItem;
 import com.elsilente.item.SelloUmbralItem;
 import com.elsilente.item.SimboloAlbaItem;
@@ -39,6 +40,10 @@ public class ModItems {
     /** Arma simbolica: unico objeto que daña a las Sombras Debiles. */
     public static final RegistryObject<Item> SIMBOLO_ALBA = ITEMS.register("simbolo_alba",
             () -> new SimboloAlbaItem(new Item.Properties().stacksTo(1)));
+
+    /** Linterna de sombras: haz que disipa Sombras Debiles cuando hay 2 o menos. */
+    public static final RegistryObject<Item> LINTERNA_SOMBRAS = ITEMS.register("linterna_sombras",
+            () -> new LinternaSombrasItem(ModBlocks.LINTERNA_SOMBRAS.get(), new Item.Properties().stacksTo(1)));
 
     // ---------------------------------------------------------------------------
     // Fase 2: botín del jefe El Umbral + objetos de utilidad.

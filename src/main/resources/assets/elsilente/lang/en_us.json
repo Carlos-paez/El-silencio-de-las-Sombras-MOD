@@ -145,5 +145,16 @@
   "advancements.elsilente.derrota_madre_cenizas.title": "Sever her shadows",
   "advancements.elsilente.derrota_madre_cenizas.description": "The Mother births ash and hunger. Defeat her before her daughters save her.",
   "advancements.elsilente.sello_umbral.title": "The Seal of the Threshold",
-  "advancements.elsilente.sello_umbral.description": "Two lords fallen. The realm recognizes your name and yields its seal."
+  "advancements.elsilente.sello_umbral.description": "Two lords fallen. The realm recognizes your name and yields its seal.",
+  "item.elsilente.linterna_sombras": "Shadow Lantern",
+  "elsilente.tooltip.linterna.charges": "Charge: %s/%s",
+  "elsilente.tooltip.linterna.use": "Hold right click: a beam of light that dispels Weak Shadows (only when 2 or fewer are nearby)",
+  "elsilente.tooltip.linterna.recharge": "Sneak + right click with coal or charcoal: full recharge",
+  "elsilente.message.lanterna.empty": "The lantern has gone out. Sneak + right click with coal to recharge it.",
+  "elsilente.message.lanterna.need_fuel": "You need coal or charcoal to recharge the lantern.",
+  "elsilente.message.lanterna.full": "The lantern is already full.",
+  "elsilente.message.lanterna.recharged": "The lantern burns anew (%s/%s).",
+  "elsilente.message.lanterna.too_many": "Too many shadows: the light cannot dispel them.",
+  "block.elsilente.linterna_sombras": "Shadow Lantern",
+  "elsilente.tooltip.linterna.place": "Right click on the ground: place (dim light, dispels up to 2 shadows); breaking it keeps its charge"
 }

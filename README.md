@@ -36,7 +36,7 @@ Mod de terror y acción para **Minecraft Java 1.20.1** sobre **Minecraft Forge 4
 
 ### 3. Sombras Débiles (entidad neutral)
 - **Solo te atacan si te acercas** a menos de 8 bloques: 1 corazón (2 HP) cada 3 segundos.
-- **Invulnerables a todo** salvo el **Símbolo del Alba** (y las fuentes de luz las disipan).
+- **Invulnerables a todo** salvo el **Símbolo del Alba** y el **Sabueso de las Sombras**, que las caza (y las fuentes de luz ≥ 8 las disipan).
 - **Pesadilla**: si te duermes con una a menos de 8 bloques, **despiertas con la mitad de tu vida máxima** (aviso: *"¡Algo te observaba mientras dormías!"*).
 - **Evolución**: cuando acumulan **10 HP** de daño sobre ti, se transforman en un **El Silente** que te persigue al instante.
 
@@ -88,6 +88,13 @@ Mod de terror y acción para **Minecraft Java 1.20.1** sobre **Minecraft Forge 4
 - **Único arma** capaz de dañar a las Sombras Débiles (todo lo demás les resulta inútil). Daño **6**.
 - **Cargas de luz** (3 por defecto): golpe contra El Silente → +6 de daño (1 carga); clic derecho → **pulso de alba** que disipa Sombras a 12 b (1 carga); agachado + clic → recarga total con un Corazón Silente.
 - Suelta partículas de ceniza mientras está empuñado. **No se gasta**: no tiene durabilidad (es irrompible), su único recurso consumible son las cargas de luz.
+
+### Linterna de Sombras (`elsilente:linterna_sombras`)
+- Herramienta temprana antes del Símbolo del Alba: **mantener clic derecho** proyecta un haz de 12 b (recortado por bloques sólidos, partículas `END_ROD`/`SMOKE`) y gasta 1 carga cada 10 ticks.
+- Al impactar una `SombraDebilEntity`, cuenta las Sombras Débiles vivas a ≤ 16 b del jugador: **≤ 2 → `discard()` + partículas `SOUL`**; **> 2 → solo humo/sonido, sin disipar**.
+- Recarga completa con **carbón o carbón vegetal** (agachado + clic derecho); carga máxima configurable en `defenses.lanternCharges` (12). Barra de carga en la hotbar y NBT `LinternaCargas`.
+- **Colocable en el suelo** (clic derecho sobre la cara superior): bloque `elsilente:linterna_sombras` que emite **luz débil (nivel 5)** y cada 1 s disipa `SombraDebilEntity` a ≤ 5 b si hay **≤ 2** salvajes a ≤ 8 b (1 carga por sombra; con ≥ 3 no disipa), omitiendo los adds de La Madre. Al agotarse las cargas pasa a `encendida=false` (luz 0). Guarda sus cargas en un `BlockEntity` y el loot table las copia al recogerla.
+- 🛠️ Crafteo: 3 lingotes de hierro + 1 antorcha + carbón/carbón vegetal (2 hierros a los lados de la antorcha, carbón abajo).
 - 🛠️ Crafteo:
   ```
      -        Corazón (C)       -
@@ -169,6 +176,7 @@ Todo lo ajustable se genera con Forge en `config/elsilente-common.toml`:
 | `defenses.saltCircleRadius` | `24` | Radio de la sal consagrada (Círculo de sal). |
 | `defenses.bellEnabled` | `true` | Campana de vigilia activa (§7). |
 | `defenses.symbolCharges` | `3` | Cargas de luz del Símbolo del Alba. |
+| `defenses.lanternCharges` | `12` | Cargas de la Linterna de Sombras. |
 | `events.nightEventsEnabled` | `true` | Noches especiales (Vigilia y Cosecha). |
 | `events.harvestNightPeriodDays` | `11` | Cada cuántos días cae una Noche de Cosecha. |
 | `endgame.realmEnabled` | `true` | La muerte del Umbral abre la Grieta al Reino de las Sombras. |

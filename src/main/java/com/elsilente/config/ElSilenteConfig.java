@@ -58,6 +58,7 @@ public final class ElSilenteConfig {
         public final ForgeConfigSpec.BooleanValue saltEnabled;
         public final ForgeConfigSpec.BooleanValue bellEnabled;
         public final ForgeConfigSpec.IntValue symbolCharges;
+        public final ForgeConfigSpec.IntValue lanternCharges;
         public final ForgeConfigSpec.IntValue saltRadius;
         public final ForgeConfigSpec.IntValue saltCircleRadius;
         public final ForgeConfigSpec.IntValue trophyZoneRadius;
@@ -167,6 +168,9 @@ public final class ElSilenteConfig {
             symbolCharges = builder
                     .comment("Cargas de luz del Simbolo del Alba (recarga con un Corazon Silente).")
                     .defineInRange("symbolCharges", 3, 1, 9);
+            lanternCharges = builder
+                    .comment("Cargas de la Linterna de sombras (recarga con carbon o carbon vegetal).")
+                    .defineInRange("lanternCharges", 12, 1, 64);
             saltRadius = builder
                     .comment("Radio (bloques) en que una Linea de sal bloquea el spawn natural de Sombras.")
                     .defineInRange("saltRadius", 12, 4, 32);

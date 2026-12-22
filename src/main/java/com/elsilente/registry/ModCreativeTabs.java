@@ -27,6 +27,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.CORAZON_SILENTE.get());
                         output.accept(ModItems.AMULETO_LATIDO.get());
                         output.accept(ModItems.SIMBOLO_ALBA.get());
+                        output.accept(ModItems.LINTERNA_SOMBRAS.get());
                         output.accept(ModItems.GUADANA_SEGADOR.get());
                         output.accept(ModItems.LAMPARA_PENITENTE.get());
                         output.accept(ModBlocks.TROFEO_UMBRAL.get());

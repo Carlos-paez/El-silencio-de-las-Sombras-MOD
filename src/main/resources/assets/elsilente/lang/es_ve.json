@@ -145,5 +145,16 @@
   "advancements.elsilente.derrota_madre_cenizas.title": "Corta sus sombras",
   "advancements.elsilente.derrota_madre_cenizas.description": "La Madre pare ceniza y hambre. Derrótala antes de que sus hijas la salven.",
   "advancements.elsilente.sello_umbral.title": "El Sello del Umbral",
-  "advancements.elsilente.sello_umbral.description": "Dos señores caídos. El reino reconoce tu nombre y te entrega su sello."
+  "advancements.elsilente.sello_umbral.description": "Dos señores caídos. El reino reconoce tu nombre y te entrega su sello.",
+  "item.elsilente.linterna_sombras": "Linterna de Sombras",
+  "elsilente.tooltip.linterna.charges": "Carga: %s/%s",
+  "elsilente.tooltip.linterna.use": "Mantén clic derecho: haz de luz que disipa Sombras Débiles (solo si hay 2 o menos cerca)",
+  "elsilente.tooltip.linterna.recharge": "Agachado + clic derecho con carbón o carbón vegetal: recarga completa",
+  "elsilente.message.lanterna.empty": "La linterna se ha apagado. Agachado + clic derecho con carbón para recargarla.",
+  "elsilente.message.lanterna.need_fuel": "Necesitas carbón o carbón vegetal para recargar la linterna.",
+  "elsilente.message.lanterna.full": "La linterna ya está llena.",
+  "elsilente.message.lanterna.recharged": "La linterna arde de nuevo (%s/%s).",
+  "elsilente.message.lanterna.too_many": "Hay demasiadas sombras: la luz no las alcanza a disipar.",
+  "block.elsilente.linterna_sombras": "Linterna de Sombras",
+  "elsilente.tooltip.linterna.place": "Clic derecho en el suelo: colocar (luz débil, disipa hasta 2 sombras); al romperla recuperas sus cargas"
 }

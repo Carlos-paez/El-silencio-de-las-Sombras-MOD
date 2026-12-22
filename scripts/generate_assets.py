@@ -970,6 +970,58 @@ def make_lampara():
     return _render_item(paint)
 
 
+def make_linterna():
+    """Linterna de Sombras (64x64): farol de hierro ennegrecido con lente ambar.
+
+    Diferente de la Lampara del Penitente: marco mas tosco, visera lateral
+    que proyecta el haz y una brasa amarilla en lugar de un alma cian.
+    """
+    def paint(x, y, img, size):
+        # Cuerpo y lente trasera (detras del marco).
+        body = _sd_box(x, y, 0.0, 0.045, 0.235, 0.235, 0.030)
+        window = _sd_box(x, y, 0.0, 0.045, 0.155, 0.165, 0.025)
+        gcov = np.clip(0.5 - window * size, 0.0, 1.0)
+        gd = np.sqrt((x - 0.015) ** 2 + (y - 0.045) ** 2)
+        glass = np.array((0.300, 0.220, 0.110), np.float32) * (1.0 - 0.40 * np.clip(gd * 1.8, 0, 1))[..., None]
+        _over(img, glass, gcov * 0.85)
+
+        # Brasa cargada (carbón encendido en el centro).
+        ember = _sd_disc(x, y, 0.015, 0.055, 0.060)
+        ecov = np.clip(0.5 - ember * size, 0.0, 1.0)
+        _over(img, (0.95, 0.68, 0.26), ecov)
+        _add(img, (0.90, 0.62, 0.20), np.exp(-(gd ** 2) / 0.032) * 0.65 * gcov)
+        _add(img, (1.00, 0.90, 0.60), np.exp(-(gd ** 2) / 0.0025) * 0.85 * ecov)
+
+        # Marco de hierro: caja con ventana, tapa, base, asa y visera lateral.
+        frame = np.maximum(body, -window)
+        cap = _sd_box(x, y, 0.0, -0.235, 0.235, 0.042, 0.018)
+        base = _sd_box(x, y, 0.0, 0.325, 0.265, 0.042, 0.016)
+        ring = np.abs(_sd_disc(x, y, 0.0, -0.385, 0.068)) - 0.016
+        neck = _sd_box(x, y, 0.0, -0.305, 0.042, 0.032, 0.010)
+        # Visera/chimenea achatada hacia la derecha (orientacion del haz).
+        hood = _sd_box(x, y, 0.255, 0.045, 0.075, 0.130, 0.020)
+        frame = np.minimum(frame, np.minimum(cap, base))
+        frame = np.minimum(frame, np.minimum(ring, neck))
+        frame = np.minimum(frame, hood)
+        fcov, fluz = _shade(frame, size, bevel=0.028)
+        iron = 0.85 + 0.22 * np.sin(x * 46.0 + y * 11.0)
+        _over(img, np.array((0.210, 0.195, 0.190), np.float32) * (fluz * iron)[..., None], fcov)
+
+        # Abertura iluminada de la visera.
+        slit = _sd_box(x, y, 0.300, 0.045, 0.022, 0.085, 0.008)
+        scov = np.clip(0.5 - slit * size, 0.0, 1.0)
+        _over(img, (1.00, 0.80, 0.36), scov)
+        _add(img, (1.00, 0.72, 0.24), np.exp(-((x - 0.32) ** 2 + (y - 0.045) ** 2) / 0.018) * 0.55)
+
+        rivets = None
+        for (rx, ry) in ((-0.185, -0.150), (0.185, -0.150), (-0.185, 0.240), (0.185, 0.240)):
+            r = _sd_disc(x, y, rx, ry, 0.022)
+            rivets = r if rivets is None else np.minimum(rivets, r)
+        rcov, rluz = _shade(rivets, size, bevel=0.014)
+        _over(img, np.array((0.400, 0.370, 0.340), np.float32) * rluz[..., None], rcov)
+    return _render_item(paint)
+
+
 def make_trofeo():
     """Trofeo del Umbral: bloque oscuro con nucleo violeta (16x16, todos los lados)."""
     rng = np.random.default_rng(91)
@@ -991,6 +1043,33 @@ def make_trofeo():
                 px[x, y] = (150, 96, 220, 255)
     for (x, y) in ((1, 1), (14, 1), (1, 14), (14, 14)):
         px[x, y] = (120, 110, 140, 255)
+    return img
+
+
+def make_linterna_block():
+    """Linterna de Sombras colocada (16x16): hierro ennegrecido y brasa ambar."""
+    rng = np.random.default_rng(137)
+    grain = rng.integers(0, 10, size=(16, 16))
+    rgb = np.zeros((16, 16, 4), dtype=np.uint8)
+    rgb[..., 0] = np.clip(grain + 36, 24, 60).astype(np.uint8)
+    rgb[..., 1] = np.clip(grain + 32, 22, 54).astype(np.uint8)
+    rgb[..., 2] = np.clip(grain + 30, 20, 52).astype(np.uint8)
+    rgb[..., 3] = 255
+    img = Image.frombytes("RGBA", (16, 16), rgb.tobytes())
+    px = img.load()
+    # Cristal ambar con brasa central (luz debil, no disipa sombras).
+    for y in range(3, 13):
+        for x in range(3, 13):
+            d = max(abs(x - 7.5), abs(y - 7.5))
+            if d < 2.0:
+                px[x, y] = (255, 216, 120, 255)
+            elif d < 3.5:
+                px[x, y] = (208, 138, 52, 255)
+            else:
+                px[x, y] = (118, 76, 34, 255)
+    # Remaches en las esquinas del marco.
+    for (x, y) in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        px[x, y] = (112, 102, 92, 255)
     return img
 
 
@@ -1678,7 +1757,9 @@ def generate_textures():
         os.path.join(TEX_ITEM, "simbolo_alba.png"): make_simbolo_alba(),
         os.path.join(TEX_ITEM, "guadana_segador.png"): make_guadana(),
         os.path.join(TEX_ITEM, "lampara_penitente.png"): make_lampara(),
+        os.path.join(TEX_ITEM, "linterna_sombras.png"): make_linterna(),
         os.path.join(TEX_BLOCK, "trofeo_umbral.png"): make_trofeo(),
+        os.path.join(TEX_BLOCK, "linterna_sombras.png"): make_linterna_block(),
         os.path.join(TEX_BLOCK, "linea_sal.png"): make_linea_sal(),
         os.path.join(TEX_BLOCK, "portal_umbral.png"): make_portal_umbral(),
         os.path.join(TEX_ITEM, "campana_vigilia.png"): make_campana_vigilia(),

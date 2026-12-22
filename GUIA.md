@@ -69,6 +69,10 @@ logras arrancarle al silencio.
   lo **disuelve**. La luz (≥ 8) lo repele; el agua lo disipa.
 - Consigue tu primer **Corazón Silente** matando a un El Silente (drop
   garantizado) o robándole el botín a alguien... en solitario, matándolo.
+- Antes del Alba puedes fabricar la **Linterna de Sombras**: proyecta un haz de
+  luz que disipa Sombras Débiles solo cuando hay **2 o menos** cerca (si hay 3
+  o más, la luz no basta). Se recarga con carbón y también puede dejarse
+  colocada en el suelo como guardia de luz débil.
 - Con el corazón crafteas el **Símbolo del Alba**: única arma que daña a las
   Sombras Débiles. A partir de aquí la oscuridad deja de ser inhabitable.
 
@@ -143,6 +147,7 @@ logras arrancarle al silencio.
 |---|---|---|
 | **Línea de sal** | 3 azúcar en fila | 3 cojinetes |
 | **Símbolo del Alba** | Corazón Silente / Obsidiana / Palo (vertical) | 1 |
+| **Linterna de Sombras** | Hierro / Antorcha / Hierro / Carbón (vertical) | 1 |
 | **Amuleto del Latido** | Hilo · Oro · Hilo / Oro · Corazón · Oro / — · Oro · — | 1 |
 | **Campana de vigilia** | Campana + 2 Arena de almas (sin forma) | 1 |
 | **Espejo de Obsidiana** | Obsidiana en aspa + Cristal (centro) | 1 |
@@ -172,6 +177,18 @@ logras arrancarle al silencio.
   - Golpe contra El Silente: consume 1 carga y añade **+6 de daño**.
   - Clic derecho: **pulso de alba** que disipa Sombras a 12 bloques (1 carga).
   - Agachado + clic derecho: **recarga total** consumiendo un Corazón Silente.
+
+### Linterna de Sombras (`elsilente:linterna_sombras`)
+- **Mantén clic derecho**: proyecta un haz de luz de **12 bloques** (lo detienen
+  los muros) que gasta 1 carga cada 0,5 s.
+- **Disipa Sombras Débiles solo si hay 2 o menos a 16 bloques**; si hay 3 o
+  más, la luz solo las hace humear y no las elimina.
+- **Cargas** (12 por defecto, configurables): agachado + clic derecho con
+  **carbón o carbón vegetal** recarga la linterna por completo.
+- **En el suelo**: clic derecho sobre el suelo la coloca y emite una **luz
+  débil** que disipa Sombras Débiles si se acercan (≤ 2 cerca: 1 carga por
+  sombra; ≥ 3: no basta) y se apaga al quedarse sin cargas. Al romperla
+  recoges la linterna con las cargas que le quedaban.
 
 ### Amuleto del Latido (`elsilente:amuleto_latido`)
 - Mientras esté en tu inventario **late en la dirección de El Silente** más
@@ -355,6 +372,7 @@ logras arrancarle al silencio.
 | `defenses.saltCircleRadius` | `24` | Radio de la sal consagrada (Círculo de sal) |
 | `defenses.bellEnabled` | `true` | Campana de vigilia activa |
 | `defenses.symbolCharges` | `3` | Cargas del Símbolo del Alba |
+| `defenses.lanternCharges` | `12` | Cargas de la Linterna de Sombras |
 | `events.nightEventsEnabled` | `true` | Noches especiales (Vigilia y Cosecha) |
 | `events.harvestNightPeriodDays` | `11` | Cada cuántos días cae una Noche de Cosecha |
 | `endgame.realmEnabled` | `true` | La muerte del Umbral abre la Grieta |

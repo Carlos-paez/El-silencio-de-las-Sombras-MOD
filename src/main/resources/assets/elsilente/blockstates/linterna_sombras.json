@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "encendida=true": { "model": "elsilente:block/linterna_sombras" },
+    "encendida=false": { "model": "elsilente:block/linterna_sombras" }
+  }
+}
