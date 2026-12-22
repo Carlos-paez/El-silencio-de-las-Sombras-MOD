@@ -93,7 +93,7 @@ Mod de terror y acción para **Minecraft Java 1.20.1** sobre **Minecraft Forge 4
 - Herramienta temprana antes del Símbolo del Alba: **mantener clic derecho** proyecta un haz de 12 b (recortado por bloques sólidos, partículas `END_ROD`/`SMOKE`) y gasta 1 carga cada 10 ticks.
 - Al impactar una `SombraDebilEntity`, cuenta las Sombras Débiles vivas a ≤ 16 b del jugador: **≤ 2 → `discard()` + partículas `SOUL`**; **> 2 → solo humo/sonido, sin disipar**.
 - Recarga completa con **carbón o carbón vegetal** (agachado + clic derecho); carga máxima configurable en `defenses.lanternCharges` (12). Barra de carga en la hotbar y NBT `LinternaCargas`.
-- **Colocable en el suelo** (clic derecho sobre la cara superior): bloque `elsilente:linterna_sombras` que emite **luz débil (nivel 5)** y cada 1 s disipa `SombraDebilEntity` a ≤ 5 b si hay **≤ 2** salvajes a ≤ 8 b (1 carga por sombra; con ≥ 3 no disipa), omitiendo los adds de La Madre. Al agotarse las cargas pasa a `encendida=false` (luz 0). Guarda sus cargas en un `BlockEntity` y el loot table las copia al recogerla.
+- **Colocable en el suelo** (clic derecho sobre la cara superior): bloque `elsilente:linterna_sombras` que emite **luz débil (nivel 7, por debajo de 8 para no disipar por brillo solo)** y cada 1 s disipa `SombraDebilEntity` a ≤ 5 b si hay **≤ 2** salvajes a ≤ 8 b (1 carga por sombra; con ≥ 3 no disipa), omitiendo los adds de La Madre. Al agotarse las cargas pasa a `encendida=false` (luz 0). Guarda sus cargas en un `BlockEntity` y el loot table las copia al recogerla.
 - 🛠️ Crafteo: 3 lingotes de hierro + 1 antorcha + carbón/carbón vegetal (2 hierros a los lados de la antorcha, carbón abajo).
 - 🛠️ Crafteo:
   ```

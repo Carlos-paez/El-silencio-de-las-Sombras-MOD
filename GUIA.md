@@ -185,7 +185,7 @@ logras arrancarle al silencio.
   más, la luz solo las hace humear y no las elimina.
 - **Cargas** (12 por defecto, configurables): agachado + clic derecho con
   **carbón o carbón vegetal** recarga la linterna por completo.
-- **En el suelo**: clic derecho sobre el suelo la coloca y emite una **luz
+- **En el suelo**: clic derecho sobre el suelo la coloca y emite una **luz débil (nivel 7)
   débil** que disipa Sombras Débiles si se acercan (≤ 2 cerca: 1 carga por
   sombra; ≥ 3: no basta) y se apaga al quedarse sin cargas. Al romperla
   recoges la linterna con las cargas que le quedaban.
